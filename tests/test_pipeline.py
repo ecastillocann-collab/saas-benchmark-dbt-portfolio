@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from datetime import datetime, timezone
 
 import duckdb
@@ -255,3 +256,141 @@ def test_gold_csv_and_parquet_match_duckdb(
     assert len(csv_df) == db_count
     assert pq_table.num_rows == db_count
     assert db_count > 0
+
+
+# ---------------------------------------------------------------------------
+# 4. SCD2 snapshot state persistence across ephemeral CI runs
+# ---------------------------------------------------------------------------
+def _columns_of_snapshots(db_path: Path) -> list[tuple[str, str, str]]:
+    con = duckdb.connect(str(db_path), read_only=True)
+    try:
+        return con.execute(
+            "select table_name, column_name, data_type from information_schema.columns "
+            "where table_schema = 'snapshots' order by table_name, ordinal_position"
+        ).fetchall()
+    finally:
+        con.close()
+
+
+def test_snapshot_state_restore_noop_without_prior_state(tmp_path: Path) -> None:
+    from saas_benchmark.snapshot_state import restore_state
+
+    assert restore_state(tmp_path / "fresh.duckdb", tmp_path / "no_state") == {}
+
+
+def test_scd2_history_persists_across_restore_and_mutation(tmp_path: Path) -> None:
+    """Export SCD2 state -> restore into a fresh DuckDB -> mutate one company -> dbt build.
+
+    Proves the restored prior row keeps its original dbt_valid_from, is closed with
+    dbt_valid_to, and a new current version opens (true SCD2 across runs).
+    """
+    import shutil
+    import subprocess
+    import sys
+
+    from saas_benchmark.config import REPO_ROOT
+    from saas_benchmark.snapshot_state import export_state, restore_state
+
+    state_dir = tmp_path / "snapshots"
+    exported = export_state(WAREHOUSE_PATH, state_dir)
+    assert exported["tables"]["snap_company_metadata"]["rows"] == 49
+
+    # Fresh runner: new warehouse holding only the Bronze raw schema.
+    fresh = tmp_path / "warehouse.duckdb"
+    src = duckdb.connect(str(WAREHOUSE_PATH), read_only=True)
+    dst = duckdb.connect(str(fresh))
+    try:
+        dst.execute("CREATE SCHEMA raw")
+        for (tbl,) in src.execute(
+            "select table_name from information_schema.tables where table_schema = 'raw'"
+        ).fetchall():
+            dst.register("df", src.execute(f"SELECT * FROM raw.{tbl}").fetchdf())
+            dst.execute(f"CREATE TABLE raw.{tbl} AS SELECT * FROM df")
+            dst.unregister("df")
+        original = src.execute(
+            "SELECT cik, company_name, dbt_scd_id, dbt_valid_from "
+            "FROM snapshots.snap_company_metadata WHERE dbt_valid_to IS NULL "
+            "ORDER BY ticker LIMIT 1"
+        ).fetchone()
+    finally:
+        src.close()
+        dst.close()
+    source_types = _columns_of_snapshots(WAREHOUSE_PATH)
+
+    restored = restore_state(fresh, state_dir)
+    assert restored == {t: exported["tables"][t]["rows"] for t in exported["tables"]}
+    assert _columns_of_snapshots(fresh) == source_types
+
+    cik, name, scd_id, valid_from = original
+    con = duckdb.connect(str(fresh))
+    try:
+        row = con.execute(
+            "SELECT dbt_valid_from, dbt_valid_to FROM snapshots.snap_company_metadata "
+            "WHERE dbt_scd_id = ?",
+            [scd_id],
+        ).fetchone()
+        assert row[0] == valid_from and row[1] is None
+        con.execute(
+            "UPDATE raw.sec_submissions SET company_name = ? WHERE cik = ?",
+            [f"{name} (RENAMED)", cik],
+        )
+    finally:
+        con.close()
+
+    profiles = tmp_path / "profiles"
+    profiles.mkdir()
+    (profiles / "profiles.yml").write_text(
+        "saas_benchmark:\n  target: dev\n  outputs:\n    dev:\n      type: duckdb\n"
+        f'      path: "{fresh.as_posix()}"\n      threads: 2\n',
+        encoding="utf-8",
+    )
+    proc = subprocess.run(
+        [
+            str(Path(sys.executable).parent / "dbt"),
+            "build",
+            "--profiles-dir",
+            str(profiles),
+            "--target-path",
+            str(tmp_path / "target"),
+            "--log-path",
+            str(tmp_path / "logs"),
+        ],
+        cwd=REPO_ROOT / "dbt_project",
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stdout[-4000:] + proc.stderr[-2000:]
+
+    con = duckdb.connect(str(fresh), read_only=True)
+    try:
+        versions = con.execute(
+            "SELECT company_name, dbt_valid_from, dbt_valid_to "
+            "FROM snapshots.snap_company_metadata WHERE cik = ? ORDER BY dbt_valid_from",
+            [cik],
+        ).fetchall()
+        total, current = con.execute(
+            "SELECT COUNT(*), COUNT(*) FILTER (WHERE dbt_valid_to IS NULL) "
+            "FROM snapshots.snap_company_metadata"
+        ).fetchone()
+        dim_versions = con.execute(
+            "SELECT COUNT(*), COUNT(*) FILTER (WHERE is_current) "
+            "FROM main_marts.dim_company WHERE cik = ?",
+            [cik],
+        ).fetchone()
+    finally:
+        con.close()
+
+    assert len(versions) == 2, versions
+    old, new = versions
+    assert old[0] == name
+    assert old[1] == valid_from, "original dbt_valid_from must survive restore"
+    assert old[2] is not None, "old version must be closed with dbt_valid_to"
+    assert new[0] == f"{name} (RENAMED)"
+    assert new[2] is None and new[1] >= old[2]
+    assert (total, current) == (50, 49)
+    assert dim_versions == (2, 1)
+
+    # Re-export the new state: next run carries both versions forward.
+    reexported = export_state(fresh, tmp_path / "next_state")
+    assert reexported["tables"]["snap_company_metadata"]["rows"] == 50
+    shutil.rmtree(tmp_path / "target", ignore_errors=True)

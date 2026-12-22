@@ -10,3 +10,4 @@ data/warehouse.duckdb.wal
 data/bronze/sec/
 data/bronze/fred/
 data/bronze/bls/
+data/snapshots/

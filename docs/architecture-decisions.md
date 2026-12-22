@@ -42,7 +42,23 @@ SEC 10-Q filings report income-statement items as both standalone 3M and YTD (6M
 
 ## 4. Fiscal-to-Calendar Quarter Alignment
 
-Software companies use staggered fiscal year-ends (`1231`, `0131`, `0531`, `0630`, `0731`, `1031`). To enable apples-to-apples peer comparison and macro rate-regime joins:
+The 49 current peers in `main_marts.dim_company` use **10 distinct fiscal year-ends** (verified by query on Dec 22, 2026; counts sum to 49):
+
+| Fiscal year-end (`MMDD`) | Peers | Tickers |
+| --- | ---: | --- |
+| `0130` | 1 | IOT |
+| `0131` | 14 | ADSK, BOX, CRM, CRWD, DOCU, GTLB, MDB, OKTA, PATH, S, SNOW, VEEV, WDAY, ZM |
+| `0430` | 1 | ESTC |
+| `0531` | 1 | ORCL |
+| `0630` | 4 | BILL, MSFT, PCTY, TEAM |
+| `0731` | 4 | GWRE, INTU, PANW, ZS |
+| `0930` | 1 | PTC |
+| `1031` | 1 | SNPS |
+| `1127` | 1 | ADBE |
+| `1231` | 21 | APP, CDNS, DBX, DDOG, DOCN, FIVN, FROG, FTNT, HUBS, MANH, NET, NOW, PAYC, PCOR, PLTR, SHOP, TTD, TWLO, TYL, U, WK |
+| **Total** | **49** | 10 distinct fiscal year-ends |
+
+To enable apples-to-apples peer comparison and macro rate-regime joins:
 - Each quarter is assigned to a `calendar_quarter_key` (`YYYYQ#`) using its **period midpoint** (`period_start_date + (end - start) / 2`).
 - Example: Salesforce (`CRM`, FYE `0131`) Q4 ending `2026-01-31` has midpoint `2025-12-16` -> aligns to **`2025Q4`** while preserving `fiscal_year = 2026, fiscal_quarter = 4`.
 - Example: Microsoft (`MSFT`, FYE `0630`) Q1 ending `2025-09-30` aligns to **`2025Q3`** with `fiscal_year = 2026, fiscal_quarter = 1`.
@@ -52,3 +68,18 @@ Software companies use staggered fiscal year-ends (`1231`, `0131`, `0531`, `0630
 
 - `snap_company_metadata` (`strategy='check'`, `unique_key='cik'`): tracks historical changes in company name, ticker, SIC, fiscal year-end, exchange, and peer tier; backs `dim_company` with surrogate key `company_sk = md5(cik || '|' || dbt_valid_from)` and `is_current` flag.
 - `snap_financial_revisions` (`strategy='check'`, `unique_key='cik|metric_name|period_type|start_date|end_date'`): captures filed `revenue` and `operating_income` revisions across SEC accession numbers (`accn`, `filed_date`, `val`, `concept`) on every weekly refresh (3,623 baseline rows).
+
+## 6. SCD2 Snapshot Persistence Across Weekly GitHub Actions Runs
+
+**Problem:** Each GitHub Actions runner is ephemeral and rebuilds `data/warehouse.duckdb` from scratch, so without carry-over state `snapshots.snap_company_metadata` and `snapshots.snap_financial_revisions` would restart every week and lose `dbt_valid_from` / `dbt_valid_to` history.
+
+**Persistence architecture (`src/saas_benchmark/snapshot_state.py`):**
+1. **Download prior state:** the workflow lists the latest successful `weekly-refresh.yml` runs (`gh run list --workflow weekly-refresh.yml --status success`) and downloads the `scd2-snapshots` artifact from the newest run that has one (`gh run download <id> --name scd2-snapshots --dir data/snapshots`) using the built-in `GITHUB_TOKEN` (`permissions: actions: read, contents: read`). If no prior artifact exists (first-ever run, or retention lapse), the step logs that and continues.
+2. **Restore (before `dbt build`):** `python -m saas_benchmark.snapshot_state restore` runs after Bronze ingestion. If `data/snapshots/snap_company_metadata.parquet` and `snap_financial_revisions.parquet` exist, it creates the `snapshots` schema and does `CREATE OR REPLACE TABLE snapshots.<t> AS SELECT * FROM read_parquet(...)`, preserving exact column types including `dbt_scd_id`, `dbt_updated_at`, `dbt_valid_from`, `dbt_valid_to`. It verifies the SHA-256 recorded in `snapshot_state.json`, fails on partial state, and no-ops cleanly when no state exists.
+3. **`dbt snapshot`** then diffs fresh staging rows against the restored prior SCD2 tables: unchanged keys keep their original `dbt_valid_from`; changed keys close the prior row (`dbt_valid_to`) and open a new current row.
+4. **Export + upload (after `dbt build`):** `python -m saas_benchmark.snapshot_state export` writes both snapshot tables to `data/snapshots/*.parquet` plus `snapshot_state.json` (row counts, column types, SHA-256), uploaded as artifact `scd2-snapshots` with `retention-days: 90`. Gold marts are uploaded as `gold-marts` (also 90 days).
+
+**Why artifacts with 90-day retention instead of `actions/cache`:** GitHub evicts caches not accessed for 7 days, which races with a weekly cron (runs ~7 days apart, and any skipped/failed week pushes the gap past 7 days). Artifacts with `retention-days: 90` survive many missed weeks. State is kept out of git, so the repository gains no binary history bloat (~250 KB per artifact).
+
+**Recovery behavior:** If the artifact chain is broken (e.g., > 90 days without a successful run, or manual artifact deletion), the next run logs "first run", initializes fresh SCD2 baselines, and resumes carrying state forward from there; earlier history is not reconstructed. Locally, running `export` after `dbt build` and `restore` before the next `dbt build` reproduces the same behavior. `tests/test_pipeline.py::test_scd2_history_persists_across_restore_and_mutation` proves it end-to-end: export -> restore into a fresh DuckDB (schema/types identical) -> rename one company -> `dbt build` -> the original row keeps its `dbt_valid_from`, is closed with `dbt_valid_to`, and a new current row opens (50 snapshot rows, 49 current).
+

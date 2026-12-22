@@ -5,6 +5,10 @@ on:
     - cron: "0 8 * * 1"
   workflow_dispatch:
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   refresh-and-verify:
     runs-on: ubuntu-latest
@@ -26,6 +30,31 @@ jobs:
         run: |
           PYTHONPATH=src .venv/bin/python -m saas_benchmark.ingest --force
 
+      - name: Download prior SCD2 snapshot state (scd2-snapshots artifact, 90-day retention)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p data/snapshots
+          found=""
+          for run_id in $(gh run list --workflow weekly-refresh.yml --status success --limit 30 --json databaseId --jq '.[].databaseId'); do
+            if gh run download "$run_id" --name scd2-snapshots --dir data/snapshots 2>/dev/null; then
+              found="$run_id"
+              break
+            fi
+          done
+          if [ -n "$found" ]; then
+            echo "Restored prior SCD2 state from run $found"
+          else
+            echo "No prior scd2-snapshots artifact found; treating as first run."
+          fi
+          ls -la data/snapshots
+
+      - name: Restore prior SCD2 snapshot tables into DuckDB (before dbt build)
+        run: |
+          PYTHONPATH=src .venv/bin/python -m saas_benchmark.snapshot_state restore
+
       - name: Verify dbt source freshness
         working-directory: dbt_project
         run: |
@@ -36,9 +65,29 @@ jobs:
         run: |
           ../.venv/bin/dbt build --profiles-dir .
 
+      - name: Export SCD2 snapshot state for next run
+        run: |
+          PYTHONPATH=src .venv/bin/python -m saas_benchmark.snapshot_state export
+
+      - name: Upload SCD2 snapshot state artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: scd2-snapshots
+          path: data/snapshots/
+          retention-days: 90
+          if-no-files-found: error
+
       - name: Export Gold Kimball marts to CSV and Parquet
         run: |
           PYTHONPATH=src .venv/bin/python -m saas_benchmark.export_gold
+
+      - name: Upload Gold marts artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gold-marts
+          path: data/gold/
+          retention-days: 90
+          if-no-files-found: error
 
       - name: Run pytest verification suite
         run: |
