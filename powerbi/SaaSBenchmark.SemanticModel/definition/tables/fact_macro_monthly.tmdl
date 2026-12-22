@@ -1,0 +1,75 @@
+table fact_macro_monthly
+	lineageTag: 20000000-0000-4000-8000-000000050000
+
+	column month_key
+		dataType: string
+		isKey
+		isHidden
+		lineageTag: 20000000-0000-4000-8000-000000050001
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column month_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 20000000-0000-4000-8000-000000050002
+		summarizeBy: none
+		sourceColumn: month_date
+
+	column dgs10_avg_pct
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000050003
+		summarizeBy: none
+		sourceColumn: dgs10_avg_pct
+
+	column dgs10_eop_pct
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000050004
+		summarizeBy: none
+		sourceColumn: dgs10_eop_pct
+
+	column software_publishers_emp_k
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 20000000-0000-4000-8000-000000050005
+		summarizeBy: none
+		sourceColumn: software_publishers_emp_k
+
+	column software_emp_yoy_pct
+		dataType: double
+		formatString: +0.00"%";-0.00"%";0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000050006
+		summarizeBy: none
+		sourceColumn: software_emp_yoy_pct
+
+	column cpi_index
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 20000000-0000-4000-8000-000000050007
+		summarizeBy: none
+		sourceColumn: cpi_index
+
+	column cpi_yoy_pct
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000050008
+		summarizeBy: none
+		sourceColumn: cpi_yoy_pct
+
+	column rate_regime
+		dataType: string
+		lineageTag: 20000000-0000-4000-8000-000000050009
+		summarizeBy: none
+		sourceColumn: rate_regime
+
+	partition fact_macro_monthly = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "/fact_macro_monthly.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(PromotedHeaders, {{"month_key", type text}, {"month_date", type date}, {"dgs10_avg_pct", type number}, {"dgs10_eop_pct", type number}, {"software_publishers_emp_k", type number}, {"software_emp_yoy_pct", type number}, {"cpi_index", type number}, {"cpi_yoy_pct", type number}, {"rate_regime", type text}})
+			in
+			    Typed

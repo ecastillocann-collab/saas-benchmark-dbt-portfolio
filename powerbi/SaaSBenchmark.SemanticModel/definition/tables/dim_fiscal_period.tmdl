@@ -1,0 +1,82 @@
+table dim_fiscal_period
+	lineageTag: 20000000-0000-4000-8000-000000020000
+
+	column calendar_quarter_key
+		dataType: string
+		isKey
+		lineageTag: 20000000-0000-4000-8000-000000020001
+		summarizeBy: none
+		sourceColumn: calendar_quarter_key
+		sortByColumn: quarter_start_date
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 20000000-0000-4000-8000-000000020002
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+	column calendar_quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 20000000-0000-4000-8000-000000020003
+		summarizeBy: none
+		sourceColumn: calendar_quarter
+
+	column quarter_start_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 20000000-0000-4000-8000-000000020004
+		summarizeBy: none
+		sourceColumn: quarter_start_date
+
+	column quarter_end_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 20000000-0000-4000-8000-000000020005
+		summarizeBy: none
+		sourceColumn: quarter_end_date
+
+	column avg_dgs10_pct
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000020006
+		summarizeBy: none
+		sourceColumn: avg_dgs10_pct
+
+	column rate_regime
+		dataType: string
+		lineageTag: 20000000-0000-4000-8000-000000020007
+		summarizeBy: none
+		sourceColumn: rate_regime
+
+	column avg_software_emp_k
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 20000000-0000-4000-8000-000000020008
+		summarizeBy: none
+		sourceColumn: avg_software_emp_k
+
+	column avg_software_emp_yoy_pct
+		dataType: double
+		formatString: +0.00"%";-0.00"%";0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000020009
+		summarizeBy: none
+		sourceColumn: avg_software_emp_yoy_pct
+
+	column cpi_yoy_pct
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000020010
+		summarizeBy: none
+		sourceColumn: cpi_yoy_pct
+
+	partition dim_fiscal_period = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "/dim_fiscal_period.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(PromotedHeaders, {{"calendar_quarter_key", type text}, {"calendar_year", Int64.Type}, {"calendar_quarter", Int64.Type}, {"quarter_start_date", type date}, {"quarter_end_date", type date}, {"avg_dgs10_pct", type number}, {"rate_regime", type text}, {"avg_software_emp_k", type number}, {"avg_software_emp_yoy_pct", type number}, {"cpi_yoy_pct", type number}})
+			in
+			    Typed

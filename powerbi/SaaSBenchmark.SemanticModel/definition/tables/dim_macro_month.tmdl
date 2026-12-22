@@ -1,0 +1,48 @@
+table dim_macro_month
+	lineageTag: 20000000-0000-4000-8000-000000030000
+	dataCategory: Time
+
+	column month_key
+		dataType: string
+		isKey
+		lineageTag: 20000000-0000-4000-8000-000000030001
+		summarizeBy: none
+		sourceColumn: month_key
+		sortByColumn: month_date
+
+	column month_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 20000000-0000-4000-8000-000000030002
+		summarizeBy: none
+		sourceColumn: month_date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 20000000-0000-4000-8000-000000030003
+		summarizeBy: none
+		sourceColumn: year
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 20000000-0000-4000-8000-000000030004
+		summarizeBy: none
+		sourceColumn: month
+
+	column rate_regime
+		dataType: string
+		lineageTag: 20000000-0000-4000-8000-000000030005
+		summarizeBy: none
+		sourceColumn: rate_regime
+
+	partition dim_macro_month = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "/dim_macro_month.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(PromotedHeaders, {{"month_key", type text}, {"month_date", type date}, {"year", Int64.Type}, {"month", Int64.Type}, {"rate_regime", type text}})
+			in
+			    Typed

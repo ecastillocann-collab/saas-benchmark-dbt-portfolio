@@ -1,0 +1,18 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+	annotation PBI_QueryOrder = ["DataFolder", "dim_company", "dim_fiscal_period", "dim_macro_month", "fact_financials_quarterly", "fact_macro_monthly", "mart_saas_efficiency_scorecard", "_Measures"]
+	annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table dim_company
+ref table dim_fiscal_period
+ref table dim_macro_month
+ref table fact_financials_quarterly
+ref table fact_macro_monthly
+ref table mart_saas_efficiency_scorecard
+ref table _Measures

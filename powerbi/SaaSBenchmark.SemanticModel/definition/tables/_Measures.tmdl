@@ -1,0 +1,239 @@
+table _Measures
+	lineageTag: 20000000-0000-4000-8000-000000000099
+
+	/// Rule of 40 on a GAAP Operating Income basis (YoY Revenue Growth % + GAAP Operating Margin %), returned as a decimal ratio for percentage formatting.
+	measure 'Rule of 40 (OpInc)' = DIVIDE(AVERAGE(mart_saas_efficiency_scorecard[rule_of_40_op_inc]), 100)
+		formatString: 0.00%
+		displayFolder: Rule of 40
+		lineageTag: 30000000-0000-4000-8000-000000000001
+
+	/// Rule of 40 on a Free Cash Flow basis (YoY Revenue Growth % + FCF Margin %), returned as a decimal ratio.
+	measure 'Rule of 40 (FCF)' = DIVIDE(AVERAGE(mart_saas_efficiency_scorecard[rule_of_40_fcf]), 100)
+		formatString: 0.00%
+		displayFolder: Rule of 40
+		lineageTag: 30000000-0000-4000-8000-000000000002
+
+	/// Spread in percentage points between FCF-based and GAAP Operating Income-based Rule of 40 (positive values flag SBC/CapEx divergence).
+	measure 'Rule of 40 FCF vs OpInc Spread (pp)' = ([Rule of 40 (FCF)] - [Rule of 40 (OpInc)]) * 100
+		formatString: +0.00" pp";-0.00" pp";0.00" pp"
+		displayFolder: Rule of 40
+		lineageTag: 30000000-0000-4000-8000-000000000003
+
+	/// Count of peers meeting or exceeding the 40% Rule of 40 threshold (GAAP OpInc basis) in the active filter context.
+	measure 'Peers Passing Rule of 40 (OpInc)' =
+			CALCULATE(
+			    DISTINCTCOUNT(mart_saas_efficiency_scorecard[company_sk]),
+			    mart_saas_efficiency_scorecard[rule_of_40_op_inc] >= 40
+			)
+		formatString: #,0
+		displayFolder: Rule of 40
+		lineageTag: 30000000-0000-4000-8000-000000000004
+
+	/// Share of scored peers achieving Rule of 40 (GAAP OpInc) >= 40%.
+	measure 'Rule of 40 Pass Rate % (OpInc)' =
+			VAR _Scored =
+			    CALCULATE(
+			        DISTINCTCOUNT(mart_saas_efficiency_scorecard[company_sk]),
+			        NOT ISBLANK(mart_saas_efficiency_scorecard[rule_of_40_op_inc])
+			    )
+			RETURN
+			    DIVIDE([Peers Passing Rule of 40 (OpInc)], _Scored)
+		formatString: 0.0%
+		displayFolder: Rule of 40
+		lineageTag: 30000000-0000-4000-8000-000000000005
+
+	/// Aggregate GAAP revenue in USD millions across active company-quarters.
+	measure 'Total Revenue ($M)' = DIVIDE(SUM(fact_financials_quarterly[revenue_usd]), 1000000)
+		formatString: $#,0.0"M"
+		displayFolder: Growth & Profitability
+		lineageTag: 30000000-0000-4000-8000-000000000006
+
+	/// Year-over-year GAAP revenue growth percentage in the active company-quarter context.
+	measure 'YoY Revenue Growth %' = DIVIDE(AVERAGE(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct]), 100)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Growth & Profitability
+		lineageTag: 30000000-0000-4000-8000-000000000007
+
+	/// GAAP gross profit as a percentage of revenue.
+	measure 'Gross Margin %' = DIVIDE(SUM(fact_financials_quarterly[gross_profit_usd]), SUM(fact_financials_quarterly[revenue_usd]))
+		formatString: 0.00%
+		displayFolder: Growth & Profitability
+		lineageTag: 30000000-0000-4000-8000-000000000008
+
+	/// GAAP operating income as a percentage of revenue.
+	measure 'GAAP Operating Margin %' = DIVIDE(SUM(fact_financials_quarterly[operating_income_usd]), SUM(fact_financials_quarterly[revenue_usd]))
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Growth & Profitability
+		lineageTag: 30000000-0000-4000-8000-000000000009
+
+	/// Free Cash Flow (Operating Cash Flow minus CapEx) as a percentage of revenue.
+	measure 'FCF Margin %' = DIVIDE(SUM(fact_financials_quarterly[fcf_usd]), SUM(fact_financials_quarterly[revenue_usd]))
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Growth & Profitability
+		lineageTag: 30000000-0000-4000-8000-000000000010
+
+	/// Research and Development expense as a percentage of revenue.
+	measure 'R&D % of Revenue' = DIVIDE(SUM(fact_financials_quarterly[rd_expense_usd]), SUM(fact_financials_quarterly[revenue_usd]))
+		formatString: 0.00%
+		displayFolder: Growth & Profitability
+		lineageTag: 30000000-0000-4000-8000-000000000011
+
+	/// Stock-Based Compensation expense as a percentage of revenue.
+	measure 'SBC % of Revenue' = DIVIDE(SUM(fact_financials_quarterly[sbc_expense_usd]), SUM(fact_financials_quarterly[revenue_usd]))
+		formatString: 0.00%
+		displayFolder: SBC & Margin Quality
+		lineageTag: 30000000-0000-4000-8000-000000000012
+
+	/// GAAP Operating Margin plus SBC % of Revenue, isolating operational profitability before equity dilution.
+	measure 'Ex-SBC Operating Margin %' = [GAAP Operating Margin %] + [SBC % of Revenue]
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: SBC & Margin Quality
+		lineageTag: 30000000-0000-4000-8000-000000000013
+
+	/// Equity-dilution drag on GAAP Operating Margin in percentage points (median SBC % of revenue across active peer-quarters).
+	measure 'SBC Margin Drag (pp)' = MEDIAN(mart_saas_efficiency_scorecard[sbc_pct_of_rev])
+		formatString: 0.00" pp"
+		displayFolder: SBC & Margin Quality
+		lineageTag: 30000000-0000-4000-8000-000000000014
+
+	/// Trailing four-quarter (2025Q4-2026Q3) median GAAP Operating Margin % across peers in context.
+	measure 'TTM Median GAAP Op Margin %' =
+			CALCULATE(
+			    DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[operating_margin_pct]), 100),
+			    dim_fiscal_period[calendar_quarter_key] IN {"2025Q4", "2026Q1", "2026Q2", "2026Q3"}
+			)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: SBC & Margin Quality
+		lineageTag: 30000000-0000-4000-8000-000000000015
+
+	/// Trailing four-quarter (2025Q4-2026Q3) median Ex-SBC Operating Margin % across peers in context.
+	measure 'TTM Median Ex-SBC Op Margin %' =
+			CALCULATE(
+			    DIVIDE(
+			        MEDIANX(
+			            mart_saas_efficiency_scorecard,
+			            mart_saas_efficiency_scorecard[operating_margin_pct]
+			                + mart_saas_efficiency_scorecard[sbc_pct_of_rev]
+			        ),
+			        100
+			    ),
+			    dim_fiscal_period[calendar_quarter_key] IN {"2025Q4", "2026Q1", "2026Q2", "2026Q3"}
+			)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: SBC & Margin Quality
+		lineageTag: 30000000-0000-4000-8000-000000000016
+
+	/// Cross-sectional peer median Rule of 40 (GAAP Operating Income basis).
+	measure 'Peer Median Rule of 40 (OpInc)' = DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[rule_of_40_op_inc]), 100)
+		formatString: 0.00%
+		displayFolder: Peer Benchmarking
+		lineageTag: 30000000-0000-4000-8000-000000000017
+
+	/// Cross-sectional peer median Rule of 40 (Free Cash Flow basis).
+	measure 'Peer Median Rule of 40 (FCF)' = DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[rule_of_40_fcf]), 100)
+		formatString: 0.00%
+		displayFolder: Peer Benchmarking
+		lineageTag: 30000000-0000-4000-8000-000000000018
+
+	/// Cross-sectional peer median YoY Revenue Growth %.
+	measure 'Peer Median YoY Growth %' = DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct]), 100)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Peer Benchmarking
+		lineageTag: 30000000-0000-4000-8000-000000000019
+
+	/// Cross-sectional peer median GAAP Operating Margin %.
+	measure 'Peer Median GAAP Op Margin %' = DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[operating_margin_pct]), 100)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Peer Benchmarking
+		lineageTag: 30000000-0000-4000-8000-000000000020
+
+	/// Cross-sectional peer median Free Cash Flow Margin %.
+	measure 'Peer Median FCF Margin %' = DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[fcf_margin_pct]), 100)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Peer Benchmarking
+		lineageTag: 30000000-0000-4000-8000-000000000021
+
+	/// Within-quarter Rule of 40 (OpInc) rank for the selected peer (1 = highest efficiency).
+	measure 'Peer Rank (Rule of 40)' = MIN(mart_saas_efficiency_scorecard[peer_rank_rule_of_40])
+		formatString: "#"0
+		displayFolder: Peer Benchmarking
+		lineageTag: 30000000-0000-4000-8000-000000000022
+
+	/// Average 10-Year US Treasury Constant Maturity yield (FRED DGS10) in the active period.
+	measure 'FRED 10Y Treasury Yield %' = DIVIDE(AVERAGE(fact_macro_monthly[dgs10_avg_pct]), 100)
+		formatString: 0.00%
+		displayFolder: Macro & Rate Regimes
+		lineageTag: 30000000-0000-4000-8000-000000000023
+
+	/// Year-over-year employment growth for US Software Publishers (BLS CES5051320001).
+	measure 'BLS Software Emp YoY %' = DIVIDE(AVERAGE(fact_macro_monthly[software_emp_yoy_pct]), 100)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Macro & Rate Regimes
+		lineageTag: 30000000-0000-4000-8000-000000000024
+
+	/// Peer median YoY Revenue Growth % during ZIRP quarters (DGS10 < 2.0%, 2019Q1-2026Q3).
+	measure 'ZIRP Median YoY Growth %' =
+			CALCULATE(
+			    [Peer Median YoY Growth %],
+			    dim_fiscal_period[rate_regime] = "ZIRP (<2.0%)",
+			    dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+			    dim_fiscal_period[calendar_quarter_key] <= "2026Q3"
+			)
+		formatString: 0.00%
+		displayFolder: Macro & Rate Regimes
+		lineageTag: 30000000-0000-4000-8000-000000000025
+
+	/// Peer median YoY Revenue Growth % during Higher-for-Longer quarters (DGS10 >= 3.5%, 2019Q1-2026Q3).
+	measure 'Higher-for-Longer Median YoY Growth %' =
+			CALCULATE(
+			    [Peer Median YoY Growth %],
+			    dim_fiscal_period[rate_regime] = "Higher-for-Longer (>=3.5%)",
+			    dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+			    dim_fiscal_period[calendar_quarter_key] <= "2026Q3"
+			)
+		formatString: 0.00%
+		displayFolder: Macro & Rate Regimes
+		lineageTag: 30000000-0000-4000-8000-000000000026
+
+	/// Compression in peer median YoY Revenue Growth (Higher-for-Longer minus ZIRP, percentage points; verified -13.00 pp).
+	measure 'Rate-Regime Growth Delta (pp)' = ([Higher-for-Longer Median YoY Growth %] - [ZIRP Median YoY Growth %]) * 100
+		formatString: +0.00" pp";-0.00" pp";0.00" pp"
+		displayFolder: Macro & Rate Regimes
+		lineageTag: 30000000-0000-4000-8000-000000000027
+
+	/// Expansion in peer median GAAP Operating Margin (Higher-for-Longer minus ZIRP, percentage points; verified +8.89 pp).
+	measure 'Rate-Regime GAAP OpM Delta (pp)' =
+			VAR _Zirp =
+			    CALCULATE(
+			        [Peer Median GAAP Op Margin %],
+			        dim_fiscal_period[rate_regime] = "ZIRP (<2.0%)",
+			        dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+			        dim_fiscal_period[calendar_quarter_key] <= "2026Q3"
+			    )
+			VAR _Hfl =
+			    CALCULATE(
+			        [Peer Median GAAP Op Margin %],
+			        dim_fiscal_period[rate_regime] = "Higher-for-Longer (>=3.5%)",
+			        dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+			        dim_fiscal_period[calendar_quarter_key] <= "2026Q3"
+			    )
+			RETURN
+			    (_Hfl - _Zirp) * 100
+		formatString: +0.00" pp";-0.00" pp";0.00" pp"
+		displayFolder: Macro & Rate Regimes
+		lineageTag: 30000000-0000-4000-8000-000000000028
+
+	column _Placeholder
+		dataType: int64
+		isHidden
+		lineageTag: 30000000-0000-4000-8000-999999999999
+		summarizeBy: none
+		sourceColumn: _Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+			let
+			    Source = #table({"_Placeholder"}, {{1}})
+			in
+			    Source

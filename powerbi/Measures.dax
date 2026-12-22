@@ -1,0 +1,184 @@
+// ============================================================================
+// Public Software & SaaS Margin & Efficiency Benchmark — Explicit DAX Measures
+// Semantic Model: SaaSBenchmark.SemanticModel (Kimball Star Schema, 49 Peers)
+// Total Measures: 28 across 5 Display Folders (Zero Implicit Measures)
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// Display Folder: Rule of 40
+// ----------------------------------------------------------------------------
+
+// Rule of 40 on a GAAP Operating Income basis (YoY Revenue Growth % + GAAP Operating Margin %), returned as a decimal ratio for percentage formatting.
+DEFINE MEASURE _Measures['Rule of 40 (OpInc)'] =
+    DIVIDE(AVERAGE(mart_saas_efficiency_scorecard[rule_of_40_op_inc]), 100)
+
+// Rule of 40 on a Free Cash Flow basis (YoY Revenue Growth % + FCF Margin %), returned as a decimal ratio.
+DEFINE MEASURE _Measures['Rule of 40 (FCF)'] =
+    DIVIDE(AVERAGE(mart_saas_efficiency_scorecard[rule_of_40_fcf]), 100)
+
+// Spread in percentage points between FCF-based and GAAP Operating Income-based Rule of 40 (positive values flag SBC/CapEx divergence).
+DEFINE MEASURE _Measures['Rule of 40 FCF vs OpInc Spread (pp)'] =
+    ([Rule of 40 (FCF)] - [Rule of 40 (OpInc)]) * 100
+
+// Count of peers meeting or exceeding the 40% Rule of 40 threshold (GAAP OpInc basis) in the active filter context.
+DEFINE MEASURE _Measures['Peers Passing Rule of 40 (OpInc)'] =
+    CALCULATE(
+        DISTINCTCOUNT(mart_saas_efficiency_scorecard[company_sk]),
+        mart_saas_efficiency_scorecard[rule_of_40_op_inc] >= 40
+    )
+
+// Share of scored peers achieving Rule of 40 (GAAP OpInc) >= 40%.
+DEFINE MEASURE _Measures['Rule of 40 Pass Rate % (OpInc)'] =
+    VAR _Scored =
+        CALCULATE(
+            DISTINCTCOUNT(mart_saas_efficiency_scorecard[company_sk]),
+            NOT ISBLANK(mart_saas_efficiency_scorecard[rule_of_40_op_inc])
+        )
+    RETURN
+        DIVIDE([Peers Passing Rule of 40 (OpInc)], _Scored)
+
+// ----------------------------------------------------------------------------
+// Display Folder: Growth & Profitability
+// ----------------------------------------------------------------------------
+
+// Aggregate GAAP revenue in USD millions across active company-quarters.
+DEFINE MEASURE _Measures['Total Revenue ($M)'] =
+    DIVIDE(SUM(fact_financials_quarterly[revenue_usd]), 1000000)
+
+// Year-over-year GAAP revenue growth percentage in the active company-quarter context.
+DEFINE MEASURE _Measures['YoY Revenue Growth %'] =
+    DIVIDE(AVERAGE(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct]), 100)
+
+// GAAP gross profit as a percentage of revenue.
+DEFINE MEASURE _Measures['Gross Margin %'] =
+    DIVIDE(SUM(fact_financials_quarterly[gross_profit_usd]), SUM(fact_financials_quarterly[revenue_usd]))
+
+// GAAP operating income as a percentage of revenue.
+DEFINE MEASURE _Measures['GAAP Operating Margin %'] =
+    DIVIDE(SUM(fact_financials_quarterly[operating_income_usd]), SUM(fact_financials_quarterly[revenue_usd]))
+
+// Free Cash Flow (Operating Cash Flow minus CapEx) as a percentage of revenue.
+DEFINE MEASURE _Measures['FCF Margin %'] =
+    DIVIDE(SUM(fact_financials_quarterly[fcf_usd]), SUM(fact_financials_quarterly[revenue_usd]))
+
+// Research and Development expense as a percentage of revenue.
+DEFINE MEASURE _Measures['R&D % of Revenue'] =
+    DIVIDE(SUM(fact_financials_quarterly[rd_expense_usd]), SUM(fact_financials_quarterly[revenue_usd]))
+
+// ----------------------------------------------------------------------------
+// Display Folder: SBC & Margin Quality
+// ----------------------------------------------------------------------------
+
+// Stock-Based Compensation expense as a percentage of revenue.
+DEFINE MEASURE _Measures['SBC % of Revenue'] =
+    DIVIDE(SUM(fact_financials_quarterly[sbc_expense_usd]), SUM(fact_financials_quarterly[revenue_usd]))
+
+// GAAP Operating Margin plus SBC % of Revenue, isolating operational profitability before equity dilution.
+DEFINE MEASURE _Measures['Ex-SBC Operating Margin %'] =
+    [GAAP Operating Margin %] + [SBC % of Revenue]
+
+// Equity-dilution drag on GAAP Operating Margin in percentage points (median SBC % of revenue across active peer-quarters).
+DEFINE MEASURE _Measures['SBC Margin Drag (pp)'] =
+    MEDIAN(mart_saas_efficiency_scorecard[sbc_pct_of_rev])
+
+// Trailing four-quarter (2025Q4-2026Q3) median GAAP Operating Margin % across peers in context.
+DEFINE MEASURE _Measures['TTM Median GAAP Op Margin %'] =
+    CALCULATE(
+        DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[operating_margin_pct]), 100),
+        dim_fiscal_period[calendar_quarter_key] IN {"2025Q4", "2026Q1", "2026Q2", "2026Q3"}
+    )
+
+// Trailing four-quarter (2025Q4-2026Q3) median Ex-SBC Operating Margin % across peers in context.
+DEFINE MEASURE _Measures['TTM Median Ex-SBC Op Margin %'] =
+    CALCULATE(
+        DIVIDE(
+            MEDIANX(
+                mart_saas_efficiency_scorecard,
+                mart_saas_efficiency_scorecard[operating_margin_pct]
+                    + mart_saas_efficiency_scorecard[sbc_pct_of_rev]
+            ),
+            100
+        ),
+        dim_fiscal_period[calendar_quarter_key] IN {"2025Q4", "2026Q1", "2026Q2", "2026Q3"}
+    )
+
+// ----------------------------------------------------------------------------
+// Display Folder: Peer Benchmarking
+// ----------------------------------------------------------------------------
+
+// Cross-sectional peer median Rule of 40 (GAAP Operating Income basis).
+DEFINE MEASURE _Measures['Peer Median Rule of 40 (OpInc)'] =
+    DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[rule_of_40_op_inc]), 100)
+
+// Cross-sectional peer median Rule of 40 (Free Cash Flow basis).
+DEFINE MEASURE _Measures['Peer Median Rule of 40 (FCF)'] =
+    DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[rule_of_40_fcf]), 100)
+
+// Cross-sectional peer median YoY Revenue Growth %.
+DEFINE MEASURE _Measures['Peer Median YoY Growth %'] =
+    DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct]), 100)
+
+// Cross-sectional peer median GAAP Operating Margin %.
+DEFINE MEASURE _Measures['Peer Median GAAP Op Margin %'] =
+    DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[operating_margin_pct]), 100)
+
+// Cross-sectional peer median Free Cash Flow Margin %.
+DEFINE MEASURE _Measures['Peer Median FCF Margin %'] =
+    DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[fcf_margin_pct]), 100)
+
+// Within-quarter Rule of 40 (OpInc) rank for the selected peer (1 = highest efficiency).
+DEFINE MEASURE _Measures['Peer Rank (Rule of 40)'] =
+    MIN(mart_saas_efficiency_scorecard[peer_rank_rule_of_40])
+
+// ----------------------------------------------------------------------------
+// Display Folder: Macro & Rate Regimes
+// ----------------------------------------------------------------------------
+
+// Average 10-Year US Treasury Constant Maturity yield (FRED DGS10) in the active period.
+DEFINE MEASURE _Measures['FRED 10Y Treasury Yield %'] =
+    DIVIDE(AVERAGE(fact_macro_monthly[dgs10_avg_pct]), 100)
+
+// Year-over-year employment growth for US Software Publishers (BLS CES5051320001).
+DEFINE MEASURE _Measures['BLS Software Emp YoY %'] =
+    DIVIDE(AVERAGE(fact_macro_monthly[software_emp_yoy_pct]), 100)
+
+// Peer median YoY Revenue Growth % during ZIRP quarters (DGS10 < 2.0%, 2019Q1-2026Q3).
+DEFINE MEASURE _Measures['ZIRP Median YoY Growth %'] =
+    CALCULATE(
+        [Peer Median YoY Growth %],
+        dim_fiscal_period[rate_regime] = "ZIRP (<2.0%)",
+        dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+        dim_fiscal_period[calendar_quarter_key] <= "2026Q3"
+    )
+
+// Peer median YoY Revenue Growth % during Higher-for-Longer quarters (DGS10 >= 3.5%, 2019Q1-2026Q3).
+DEFINE MEASURE _Measures['Higher-for-Longer Median YoY Growth %'] =
+    CALCULATE(
+        [Peer Median YoY Growth %],
+        dim_fiscal_period[rate_regime] = "Higher-for-Longer (>=3.5%)",
+        dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+        dim_fiscal_period[calendar_quarter_key] <= "2026Q3"
+    )
+
+// Compression in peer median YoY Revenue Growth (Higher-for-Longer minus ZIRP, percentage points; verified -13.00 pp).
+DEFINE MEASURE _Measures['Rate-Regime Growth Delta (pp)'] =
+    ([Higher-for-Longer Median YoY Growth %] - [ZIRP Median YoY Growth %]) * 100
+
+// Expansion in peer median GAAP Operating Margin (Higher-for-Longer minus ZIRP, percentage points; verified +8.89 pp).
+DEFINE MEASURE _Measures['Rate-Regime GAAP OpM Delta (pp)'] =
+    VAR _Zirp =
+        CALCULATE(
+            [Peer Median GAAP Op Margin %],
+            dim_fiscal_period[rate_regime] = "ZIRP (<2.0%)",
+            dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+            dim_fiscal_period[calendar_quarter_key] <= "2026Q3"
+        )
+    VAR _Hfl =
+        CALCULATE(
+            [Peer Median GAAP Op Margin %],
+            dim_fiscal_period[rate_regime] = "Higher-for-Longer (>=3.5%)",
+            dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+            dim_fiscal_period[calendar_quarter_key] <= "2026Q3"
+        )
+    RETURN
+        (_Hfl - _Zirp) * 100

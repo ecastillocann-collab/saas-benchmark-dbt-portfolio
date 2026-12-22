@@ -1,0 +1,49 @@
+{
+  "config": "{\"version\": \"5.55\", \"themeCollection\": {\"baseTheme\": {\"name\": \"CY24SU08\", \"version\": \"5.55\", \"type\": 2}, \"customTheme\": {\"name\": \"SaaSBenchmarkArchitectural.json\", \"version\": \"5.55\", \"type\": 1}}, \"activeSectionIndex\": 0, \"defaultDrillFilterOtherVisuals\": true, \"settings\": {\"useNewFilterPaneExperience\": true, \"allowChangeFilterTypes\": true, \"useStylableVisualContainerHeader\": true}}",
+  "layoutOptimization": 0,
+  "resourcePackages": [
+    {
+      "resourcePackage": {
+        "disabled": false,
+        "items": [
+          {
+            "name": "SaaSBenchmarkArchitectural.json",
+            "path": "SaaSBenchmarkArchitectural.json",
+            "type": 201
+          }
+        ],
+        "name": "RegisteredResources",
+        "type": 1
+      }
+    }
+  ],
+  "sections": [
+    {
+      "displayName": "01 \u00b7 Executive Rule of 40",
+      "displayOption": 1,
+      "height": 1080,
+      "width": 1920,
+      "name": "ReportSectionExecutiveRuleOf40",
+      "ordinal": 0,
+      "visualContainers": []
+    },
+    {
+      "displayName": "02 \u00b7 Rate-Regime Macro Shift",
+      "displayOption": 1,
+      "height": 1080,
+      "width": 1920,
+      "name": "ReportSectionRateRegimeMacroShift",
+      "ordinal": 1,
+      "visualContainers": []
+    },
+    {
+      "displayName": "03 \u00b7 SBC & Margin Quality",
+      "displayOption": 1,
+      "height": 1080,
+      "width": 1920,
+      "name": "ReportSectionSbcMarginQuality",
+      "ordinal": 2,
+      "visualContainers": []
+    }
+  ]
+}

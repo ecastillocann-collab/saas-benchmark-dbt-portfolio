@@ -1,0 +1,97 @@
+table dim_company
+	lineageTag: 20000000-0000-4000-8000-000000010000
+
+	column company_sk
+		dataType: string
+		isKey
+		isHidden
+		lineageTag: 20000000-0000-4000-8000-000000010001
+		summarizeBy: none
+		sourceColumn: company_sk
+
+	column cik
+		dataType: int64
+		formatString: 0
+		lineageTag: 20000000-0000-4000-8000-000000010002
+		summarizeBy: none
+		sourceColumn: cik
+
+	column ticker
+		dataType: string
+		lineageTag: 20000000-0000-4000-8000-000000010003
+		summarizeBy: none
+		sourceColumn: ticker
+
+	column company_name
+		dataType: string
+		lineageTag: 20000000-0000-4000-8000-000000010004
+		summarizeBy: none
+		sourceColumn: company_name
+
+	column sic
+		dataType: int64
+		formatString: 0
+		lineageTag: 20000000-0000-4000-8000-000000010005
+		summarizeBy: none
+		sourceColumn: sic
+
+	column sic_description
+		dataType: string
+		lineageTag: 20000000-0000-4000-8000-000000010006
+		summarizeBy: none
+		sourceColumn: sic_description
+
+	column fiscal_year_end
+		dataType: int64
+		formatString: 0000
+		lineageTag: 20000000-0000-4000-8000-000000010007
+		summarizeBy: none
+		sourceColumn: fiscal_year_end
+
+	column state_of_incorporation
+		dataType: string
+		lineageTag: 20000000-0000-4000-8000-000000010008
+		summarizeBy: none
+		sourceColumn: state_of_incorporation
+
+	column exchange
+		dataType: string
+		lineageTag: 20000000-0000-4000-8000-000000010009
+		summarizeBy: none
+		sourceColumn: exchange
+
+	column peer_tier
+		dataType: string
+		lineageTag: 20000000-0000-4000-8000-000000010010
+		summarizeBy: none
+		sourceColumn: peer_tier
+
+	column dbt_valid_from
+		dataType: string
+		isHidden
+		lineageTag: 20000000-0000-4000-8000-000000010011
+		summarizeBy: none
+		sourceColumn: dbt_valid_from
+
+	column dbt_valid_to
+		dataType: string
+		isHidden
+		lineageTag: 20000000-0000-4000-8000-000000010012
+		summarizeBy: none
+		sourceColumn: dbt_valid_to
+
+	column is_current
+		dataType: boolean
+		lineageTag: 20000000-0000-4000-8000-000000010013
+		summarizeBy: none
+		sourceColumn: is_current
+
+	partition dim_company = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "/dim_company.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(PromotedHeaders, {{"company_sk", type text}, {"cik", Int64.Type}, {"ticker", type text}, {"company_name", type text}, {"sic", Int64.Type}, {"sic_description", type text}, {"fiscal_year_end", Int64.Type}, {"state_of_incorporation", type text}, {"exchange", type text}, {"peer_tier", type text}, {"dbt_valid_from", type text}, {"dbt_valid_to", type text}, {"is_current", type logical}})
+			in
+			    Typed

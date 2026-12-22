@@ -1,0 +1,202 @@
+table mart_saas_efficiency_scorecard
+	lineageTag: 20000000-0000-4000-8000-000000060000
+
+	column financial_quarter_sk
+		dataType: string
+		isKey
+		isHidden
+		lineageTag: 20000000-0000-4000-8000-000000060001
+		summarizeBy: none
+		sourceColumn: financial_quarter_sk
+
+	column company_sk
+		dataType: string
+		isHidden
+		lineageTag: 20000000-0000-4000-8000-000000060002
+		summarizeBy: none
+		sourceColumn: company_sk
+
+	column cik
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 20000000-0000-4000-8000-000000060003
+		summarizeBy: none
+		sourceColumn: cik
+
+	column ticker
+		dataType: string
+		isHidden
+		lineageTag: 20000000-0000-4000-8000-000000060004
+		summarizeBy: none
+		sourceColumn: ticker
+
+	column company_name
+		dataType: string
+		isHidden
+		lineageTag: 20000000-0000-4000-8000-000000060005
+		summarizeBy: none
+		sourceColumn: company_name
+
+	column peer_tier
+		dataType: string
+		isHidden
+		lineageTag: 20000000-0000-4000-8000-000000060006
+		summarizeBy: none
+		sourceColumn: peer_tier
+
+	column calendar_quarter_key
+		dataType: string
+		isHidden
+		lineageTag: 20000000-0000-4000-8000-000000060007
+		summarizeBy: none
+		sourceColumn: calendar_quarter_key
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 20000000-0000-4000-8000-000000060008
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+	column calendar_quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 20000000-0000-4000-8000-000000060009
+		summarizeBy: none
+		sourceColumn: calendar_quarter
+
+	column fiscal_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 20000000-0000-4000-8000-000000060010
+		summarizeBy: none
+		sourceColumn: fiscal_year
+
+	column fiscal_quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 20000000-0000-4000-8000-000000060011
+		summarizeBy: none
+		sourceColumn: fiscal_quarter
+
+	column period_start_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 20000000-0000-4000-8000-000000060012
+		summarizeBy: none
+		sourceColumn: period_start_date
+
+	column period_end_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 20000000-0000-4000-8000-000000060013
+		summarizeBy: none
+		sourceColumn: period_end_date
+
+	column revenue_usd
+		dataType: double
+		formatString: $#,0
+		lineageTag: 20000000-0000-4000-8000-000000060014
+		summarizeBy: none
+		sourceColumn: revenue_usd
+
+	column revenue_yoy_growth_pct
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000060015
+		summarizeBy: none
+		sourceColumn: revenue_yoy_growth_pct
+
+	column gross_margin_pct
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000060016
+		summarizeBy: none
+		sourceColumn: gross_margin_pct
+
+	column operating_margin_pct
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000060017
+		summarizeBy: none
+		sourceColumn: operating_margin_pct
+
+	column fcf_margin_pct
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000060018
+		summarizeBy: none
+		sourceColumn: fcf_margin_pct
+
+	column rd_pct_of_rev
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000060019
+		summarizeBy: none
+		sourceColumn: rd_pct_of_rev
+
+	column sbc_pct_of_rev
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000060020
+		summarizeBy: none
+		sourceColumn: sbc_pct_of_rev
+
+	column rule_of_40_op_inc
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000060021
+		summarizeBy: none
+		sourceColumn: rule_of_40_op_inc
+
+	column rule_of_40_fcf
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000060022
+		summarizeBy: none
+		sourceColumn: rule_of_40_fcf
+
+	column rule_of_40_quartile
+		dataType: int64
+		formatString: 0
+		lineageTag: 20000000-0000-4000-8000-000000060023
+		summarizeBy: none
+		sourceColumn: rule_of_40_quartile
+
+	column peer_rank_rule_of_40
+		dataType: int64
+		formatString: 0
+		lineageTag: 20000000-0000-4000-8000-000000060024
+		summarizeBy: none
+		sourceColumn: peer_rank_rule_of_40
+
+	column rate_regime
+		dataType: string
+		lineageTag: 20000000-0000-4000-8000-000000060025
+		summarizeBy: none
+		sourceColumn: rate_regime
+
+	column dgs10_avg_pct
+		dataType: double
+		formatString: 0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000060026
+		summarizeBy: none
+		sourceColumn: dgs10_avg_pct
+
+	column software_emp_yoy_pct
+		dataType: double
+		formatString: +0.00"%";-0.00"%";0.00"%"
+		lineageTag: 20000000-0000-4000-8000-000000060027
+		summarizeBy: none
+		sourceColumn: software_emp_yoy_pct
+
+	partition mart_saas_efficiency_scorecard = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "/mart_saas_efficiency_scorecard.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(PromotedHeaders, {{"financial_quarter_sk", type text}, {"company_sk", type text}, {"cik", Int64.Type}, {"ticker", type text}, {"company_name", type text}, {"peer_tier", type text}, {"calendar_quarter_key", type text}, {"calendar_year", Int64.Type}, {"calendar_quarter", Int64.Type}, {"fiscal_year", Int64.Type}, {"fiscal_quarter", Int64.Type}, {"period_start_date", type date}, {"period_end_date", type date}, {"revenue_usd", type number}, {"revenue_yoy_growth_pct", type number}, {"gross_margin_pct", type number}, {"operating_margin_pct", type number}, {"fcf_margin_pct", type number}, {"rd_pct_of_rev", type number}, {"sbc_pct_of_rev", type number}, {"rule_of_40_op_inc", type number}, {"rule_of_40_fcf", type number}, {"rule_of_40_quartile", Int64.Type}, {"peer_rank_rule_of_40", Int64.Type}, {"rate_regime", type text}, {"dgs10_avg_pct", type number}, {"software_emp_yoy_pct", type number}})
+			in
+			    Typed

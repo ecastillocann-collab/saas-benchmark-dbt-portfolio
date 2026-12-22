@@ -1,0 +1,24 @@
+relationship rel_financials_company
+	fromColumn: fact_financials_quarterly.company_sk
+	toColumn: dim_company.company_sk
+	crossFilteringBehavior: oneDirection
+
+relationship rel_scorecard_company
+	fromColumn: mart_saas_efficiency_scorecard.company_sk
+	toColumn: dim_company.company_sk
+	crossFilteringBehavior: oneDirection
+
+relationship rel_financials_period
+	fromColumn: fact_financials_quarterly.calendar_quarter_key
+	toColumn: dim_fiscal_period.calendar_quarter_key
+	crossFilteringBehavior: oneDirection
+
+relationship rel_scorecard_period
+	fromColumn: mart_saas_efficiency_scorecard.calendar_quarter_key
+	toColumn: dim_fiscal_period.calendar_quarter_key
+	crossFilteringBehavior: oneDirection
+
+relationship rel_macro_month
+	fromColumn: fact_macro_monthly.month_key
+	toColumn: dim_macro_month.month_key
+	crossFilteringBehavior: oneDirection
