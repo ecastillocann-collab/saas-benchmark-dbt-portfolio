@@ -1,0 +1,50 @@
+company_sk,cik,ticker,company_name,sic,sic_description,fiscal_year_end,state_of_incorporation,exchange,peer_tier,dbt_valid_from,dbt_valid_to,is_current
+286fb8878d59389504f8bb0efd06e19e,0000789019,MSFT,MICROSOFT CORP,7372,Services-Prepackaged Software,0630,WA,Nasdaq,Hyperscale & Platform,2026-12-22 05:58:13.749969,,true
+c052d156fbfc993c1d4489495b699e56,0001341439,ORCL,ORACLE CORP,7372,Services-Prepackaged Software,0531,"",NYSE,Hyperscale & Platform,2026-12-22 05:58:13.749969,,true
+61059dc52988e593ef1e8f1cbbfe25b4,0000796343,ADBE,ADOBE INC.,7372,Services-Prepackaged Software,1127,DE,Nasdaq,Hyperscale & Platform,2026-12-22 05:58:13.749969,,true
+5c8bb47c64a671a47a44b4ddeac0e74a,0001108524,CRM,"Salesforce, Inc.",7372,Services-Prepackaged Software,0131,DE,NYSE,Hyperscale & Platform,2026-12-22 05:58:13.749969,,true
+4159a7243ee6c59f874957100a932b13,0000896878,INTU,INTUIT INC.,7372,Services-Prepackaged Software,0731,DE,Nasdaq,Hyperscale & Platform,2026-12-22 05:58:13.749969,,true
+2026fe8032ae72d8ebba412b8ab7ddbe,0001373715,NOW,"ServiceNow, Inc.",7372,Services-Prepackaged Software,1231,DE,NYSE,Hyperscale & Platform,2026-12-22 05:58:13.749969,,true
+c9d566d84b5b01eee35a9e59e97a7509,0000883241,SNPS,SYNOPSYS INC,7372,Services-Prepackaged Software,1031,DE,Nasdaq,Hyperscale & Platform,2026-12-22 05:58:13.749969,,true
+c4ff3965c1f15cd6cf10ca0f1f4d690c,0000813672,CDNS,CADENCE DESIGN SYSTEMS INC,7372,Services-Prepackaged Software,1231,DE,Nasdaq,Hyperscale & Platform,2026-12-22 05:58:13.749969,,true
+c9e42cf2109d727576810b1966028b23,0000769397,ADSK,"Autodesk, Inc.",7372,Services-Prepackaged Software,0131,DE,Nasdaq,Hyperscale & Platform,2026-12-22 05:58:13.749969,,true
+b211217d441bd1c081a38fb785aa7738,0001321655,PLTR,Palantir Technologies Inc.,7372,Services-Prepackaged Software,1231,"",Nasdaq,Hyperscale & Platform,2026-12-22 05:58:13.749969,,true
+90ee9673939a4360866718c7acaddfe5,0001327811,WDAY,"Workday, Inc.",7374,Services-Computer Processing & Data Preparation,0131,DE,Nasdaq,Large-Cap SaaS,2026-12-22 05:58:13.749969,,true
+43f7ef2182b5ccb4fa91b4b048064afa,0001650372,TEAM,Atlassian Corp,7372,Services-Prepackaged Software,0630,"",Nasdaq,Large-Cap SaaS,2026-12-22 05:58:13.749969,,true
+d426f65b5362823ab50b799f02fb767b,0001594805,SHOP,SHOPIFY INC.,7372,Services-Prepackaged Software,1231,Z4,Nasdaq,Large-Cap SaaS,2026-12-22 05:58:13.749969,,true
+5fba788ade157e7d257f1b036138738a,0001404655,HUBS,HUBSPOT INC,7372,Services-Prepackaged Software,1231,NY,NYSE,Large-Cap SaaS,2026-12-22 05:58:13.749969,,true
+158ed9802c9426ae671645033d32a917,0001393052,VEEV,VEEVA SYSTEMS INC,7372,Services-Prepackaged Software,0131,DE,NYSE,Large-Cap SaaS,2026-12-22 05:58:13.749969,,true
+0b2d4fadabda059353a1d66e2c62d8a8,0001671933,TTD,"Trade Desk, Inc.",7370,"Services-Computer Programming, Data Processing, Etc.",1231,NV,Nasdaq,Large-Cap SaaS,2026-12-22 05:58:13.749969,,true
+d3ecee7a75fe6623a7f3df198d4aa4d7,0001751008,APP,AppLovin Corp,7370,"Services-Computer Programming, Data Processing, Etc.",1231,DE,Nasdaq,Large-Cap SaaS,2026-12-22 05:58:13.749969,,true
+150a94391a8b0d818e4bf5505d83e497,0000857005,PTC,PTC INC.,7372,Services-Prepackaged Software,0930,MA,Nasdaq,Large-Cap SaaS,2026-12-22 05:58:13.749969,,true
+5901ec31cf3ffd819777b97dafd71842,0000860731,TYL,TYLER TECHNOLOGIES INC,7372,Services-Prepackaged Software,1231,DE,NYSE,Large-Cap SaaS,2026-12-22 05:58:13.749969,,true
+2931a8d3c16059e2e5e2a283784548b7,0001056696,MANH,MANHATTAN ASSOCIATES INC,7372,Services-Prepackaged Software,1231,GA,Nasdaq,Large-Cap SaaS,2026-12-22 05:58:13.749969,,true
+a6988c26b6eb75f419179e5be01ab6df,0001535527,CRWD,"CrowdStrike Holdings, Inc.",7372,Services-Prepackaged Software,0131,DE,Nasdaq,Cloud & Security,2026-12-22 05:58:13.749969,,true
+938ce3562732b68e3807d85c707a5b30,0001327567,PANW,Palo Alto Networks Inc,3577,"Computer Peripheral Equipment, NEC",0731,DE,Nasdaq,Cloud & Security,2026-12-22 05:58:13.749969,,true
+f5733eb5f9ea56575d9784c55e82e31b,0001262039,FTNT,"Fortinet, Inc.",3577,"Computer Peripheral Equipment, NEC",1231,DE,Nasdaq,Cloud & Security,2026-12-22 05:58:13.749969,,true
+34acc359811b7264e7a517938c0b1d18,0001713683,ZS,"Zscaler, Inc.",7371,Services-Computer Programming Services,0731,DE,Nasdaq,Cloud & Security,2026-12-22 05:58:13.749969,,true
+d3671e08637ad54fa02a6d1bce33def4,0001477333,NET,"Cloudflare, Inc.",7372,Services-Prepackaged Software,1231,DE,NYSE,Cloud & Security,2026-12-22 05:58:13.749969,,true
+ae233d8daac82e5923a9f6c6649fe591,0001660134,OKTA,"Okta, Inc.",7372,Services-Prepackaged Software,0131,DE,Nasdaq,Cloud & Security,2026-12-22 05:58:13.749969,,true
+b28c6cbd5b5f25cdfb7c18e1112f1947,0001583708,S,"SentinelOne, Inc.",7372,Services-Prepackaged Software,0131,DE,NYSE,Cloud & Security,2026-12-22 05:58:13.749969,,true
+808fb6e491155400d04a8fa243adc6d0,0001640147,SNOW,Snowflake Inc.,7372,Services-Prepackaged Software,0131,DE,NYSE,DevOps & Data Infra,2026-12-22 05:58:13.749969,,true
+85b8a62feb79cee8d5eb4120b11ef44b,0001561550,DDOG,"Datadog, Inc.",7372,Services-Prepackaged Software,1231,NV,Nasdaq,DevOps & Data Infra,2026-12-22 05:58:13.749969,,true
+8011c28b360b04f09428563f042ea07a,0001441816,MDB,"MongoDB, Inc.",7372,Services-Prepackaged Software,0131,DE,Nasdaq,DevOps & Data Infra,2026-12-22 05:58:13.749969,,true
+05b5961b15f21f992e239754b97ad833,0001653482,GTLB,Gitlab Inc.,7372,Services-Prepackaged Software,0131,DE,Nasdaq,DevOps & Data Infra,2026-12-22 05:58:13.749969,,true
+d264ca370fb2d873ebd0fdb97a6a01cf,0001707753,ESTC,Elastic N.V.,7372,Services-Prepackaged Software,0430,"",NYSE,DevOps & Data Infra,2026-12-22 05:58:13.749969,,true
+9eedad483757f5b01913eb704c27d389,0001800667,FROG,JFrog Ltd,7372,Services-Prepackaged Software,1231,L3,Nasdaq,DevOps & Data Infra,2026-12-22 05:58:13.749969,,true
+b9e4942443dfcf67b190afec40f3f981,0001582961,DOCN,"DigitalOcean Holdings, Inc.",7370,"Services-Computer Programming, Data Processing, Etc.",1231,DE,NYSE,DevOps & Data Infra,2026-12-22 05:58:13.749969,,true
+5351a1d6e41a59f2571e75116f647dfe,0001642896,IOT,Samsara Inc.,7373,Services-Computer Integrated Systems Design,0130,NV,NYSE,DevOps & Data Infra,2026-12-22 05:58:13.749969,,true
+24e2fb187db9b2053d2fa7e31262409a,0001261333,DOCU,"DOCUSIGN, INC.",7372,Services-Prepackaged Software,0131,DE,Nasdaq,Vertical & Mid-Cap SaaS,2026-12-22 05:58:13.749969,,true
+3ddcead62e8b99193c87b442d086c4a9,0001447669,TWLO,TWILIO INC,7372,Services-Prepackaged Software,1231,DE,NYSE,Vertical & Mid-Cap SaaS,2026-12-22 05:58:13.749969,,true
+ac8936f5effdf88289e9606ed7320500,0001786352,BILL,"BILL Holdings, Inc.",7372,Services-Prepackaged Software,0630,"",NYSE,Vertical & Mid-Cap SaaS,2026-12-22 05:58:13.749969,,true
+57a8013b5ad342f7258ac0daebc4d19f,0001611052,PCOR,"PROCORE TECHNOLOGIES, INC.",7372,Services-Prepackaged Software,1231,DE,NYSE,Vertical & Mid-Cap SaaS,2026-12-22 05:58:13.749969,,true
+275ad9eeadc5893e8d065359472c0715,0001445305,WK,WORKIVA INC,7372,Services-Prepackaged Software,1231,DE,NYSE,Vertical & Mid-Cap SaaS,2026-12-22 05:58:13.749969,,true
+34a9d047e149f4d96f171aa856f0f530,0001288847,FIVN,"Five9, Inc.",7374,Services-Computer Processing & Data Preparation,1231,DE,Nasdaq,Vertical & Mid-Cap SaaS,2026-12-22 05:58:13.749969,,true
+7ce765709ce3c4548b6cca11388fa894,0001372612,BOX,BOX INC,7372,Services-Prepackaged Software,0131,DE,NYSE,Vertical & Mid-Cap SaaS,2026-12-22 05:58:13.749969,,true
+20b46c99e643d2b1b15eb3a1f14e294c,0001467623,DBX,"DROPBOX, INC.",7372,Services-Prepackaged Software,1231,NV,Nasdaq,Vertical & Mid-Cap SaaS,2026-12-22 05:58:13.749969,,true
+f860aaefd712ef372fea9e697b38aab6,0001585521,ZM,"Zoom Communications, Inc.",7370,"Services-Computer Programming, Data Processing, Etc.",0131,DE,Nasdaq,Vertical & Mid-Cap SaaS,2026-12-22 05:58:13.749969,,true
+0db5222171ba1103c4f142dfeb283885,0001528396,GWRE,"Guidewire Software, Inc.",7372,Services-Prepackaged Software,0731,DE,NYSE,Vertical & Mid-Cap SaaS,2026-12-22 05:58:13.749969,,true
+9719c19c190e880ca6a212a376b8161b,0001590955,PAYC,"Paycom Software, Inc.",7372,Services-Prepackaged Software,1231,DE,NYSE,Vertical & Mid-Cap SaaS,2026-12-22 05:58:13.749969,,true
+f33c6778ef59caa956467352d3ac8a6a,0001591698,PCTY,Paylocity Holding Corp,7372,Services-Prepackaged Software,0630,DE,Nasdaq,Vertical & Mid-Cap SaaS,2026-12-22 05:58:13.749969,,true
+870316381888a1232f9c9a3a7e82a59d,0001810806,U,Unity Software Inc.,7372,Services-Prepackaged Software,1231,DE,NYSE,Vertical & Mid-Cap SaaS,2026-12-22 05:58:13.749969,,true
+b6091d22fa9824a06733b79c29384585,0001734722,PATH,"UiPath, Inc.",7372,Services-Prepackaged Software,0131,DE,NYSE,Vertical & Mid-Cap SaaS,2026-12-22 05:58:13.749969,,true

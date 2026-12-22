@@ -1,0 +1,136 @@
+version: 2
+
+models:
+  - name: dim_company
+    description: "SCD Type 2 company dimension backed by snap_company_metadata."
+    columns:
+      - name: company_sk
+        tests: [unique, not_null]
+      - name: cik
+        tests: [not_null]
+      - name: ticker
+        tests: [not_null]
+      - name: peer_tier
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "Hyperscale & Platform"
+                  - "Large-Cap SaaS"
+                  - "Cloud & Security"
+                  - "DevOps & Data Infra"
+                  - "Vertical & Mid-Cap SaaS"
+      - name: is_current
+        tests: [not_null]
+
+  - name: dim_macro_month
+    description: "Monthly macro calendar dimension with Treasury rate-regime classification."
+    columns:
+      - name: month_key
+        tests: [unique, not_null]
+      - name: month_date
+        tests: [not_null]
+      - name: rate_regime
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "ZIRP (<2.0%)"
+                  - "Hiking / Transition (2.0%-3.5%)"
+                  - "Higher-for-Longer (>=3.5%)"
+
+  - name: dim_fiscal_period
+    description: "Calendar-quarter dimension with aggregated Treasury rate regime, software employment, and CPI YoY."
+    columns:
+      - name: calendar_quarter_key
+        tests: [unique, not_null]
+      - name: calendar_year
+        tests: [not_null]
+      - name: calendar_quarter
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+      - name: rate_regime
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "ZIRP (<2.0%)"
+                  - "Hiking / Transition (2.0%-3.5%)"
+                  - "Higher-for-Longer (>=3.5%)"
+
+  - name: fact_macro_monthly
+    description: "Monthly macro fact table combining FRED DGS10 with BLS CES5051320001 and CUUR0000SA0."
+    columns:
+      - name: month_key
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_macro_month')
+                field: month_key
+      - name: dgs10_avg_pct
+        tests: [not_null]
+
+  - name: fact_financials_quarterly
+    description: "Quarterly conformed US-GAAP financials at grain (cik, calendar_quarter_key)."
+    columns:
+      - name: financial_quarter_sk
+        tests: [unique, not_null]
+      - name: company_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_company')
+                field: company_sk
+      - name: calendar_quarter_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_fiscal_period')
+                field: calendar_quarter_key
+      - name: revenue_usd
+        tests: [not_null]
+      - name: derivation_method
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "direct_3m"
+                  - "derived_6m_minus_3m"
+                  - "derived_9m_minus_6m"
+                  - "derived_fy_minus_9m"
+                  - "derived_fy_minus_3q"
+
+  - name: mart_saas_efficiency_scorecard
+    description: "Executive SaaS efficiency mart with Rule of 40, margins, SBC/R&D intensity, peer quartiles, and macro regime."
+    columns:
+      - name: financial_quarter_sk
+        tests: [unique, not_null]
+      - name: company_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_company')
+                field: company_sk
+      - name: calendar_quarter_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_fiscal_period')
+                field: calendar_quarter_key
+      - name: revenue_usd
+        tests: [not_null]
+      - name: rate_regime
+        tests: [not_null]

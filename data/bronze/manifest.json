@@ -1,0 +1,1663 @@
+{
+  "generated_at_utc": "2026-12-22T10:55:03.372283Z",
+  "total_artifacts": 102,
+  "unresolved_tickers": [
+    "CFLT"
+  ],
+  "peer_diagnostics": [
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1952,
+      "matched_concepts": 12,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0630"
+    },
+    {
+      "ticker": "ORCL",
+      "cik": "0001341439",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1443,
+      "matched_concepts": 12,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0531"
+    },
+    {
+      "ticker": "ADBE",
+      "cik": "0000796343",
+      "taxonomies": [
+        "dei",
+        "ffd",
+        "invest",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1895,
+      "matched_concepts": 10,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1127"
+    },
+    {
+      "ticker": "CRM",
+      "cik": "0001108524",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 2249,
+      "matched_concepts": 15,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0131"
+    },
+    {
+      "ticker": "INTU",
+      "cik": "0000896878",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1845,
+      "matched_concepts": 12,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0731"
+    },
+    {
+      "ticker": "NOW",
+      "cik": "0001373715",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1571,
+      "matched_concepts": 13,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "SNPS",
+      "cik": "0000883241",
+      "taxonomies": [
+        "dei",
+        "invest",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1790,
+      "matched_concepts": 10,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1031"
+    },
+    {
+      "ticker": "CDNS",
+      "cik": "0000813672",
+      "taxonomies": [
+        "dei",
+        "ffd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1000,
+      "matched_concepts": 7,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "ADSK",
+      "cik": "0000769397",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "invest",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 2126,
+      "matched_concepts": 10,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0131"
+    },
+    {
+      "ticker": "PLTR",
+      "cik": "0001321655",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 661,
+      "matched_concepts": 10,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "WDAY",
+      "cik": "0001327811",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1321,
+      "matched_concepts": 11,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0131"
+    },
+    {
+      "ticker": "TEAM",
+      "cik": "0001650372",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "ifrs-full",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 432,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0630"
+    },
+    {
+      "ticker": "SHOP",
+      "cik": "0001594805",
+      "taxonomies": [
+        "dei",
+        "ffd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 208,
+      "matched_concepts": 8,
+      "has_10k_filings": true,
+      "has_foreign_filings": true,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "HUBS",
+      "cik": "0001404655",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1454,
+      "matched_concepts": 12,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "VEEV",
+      "cik": "0001393052",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1572,
+      "matched_concepts": 11,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0131"
+    },
+    {
+      "ticker": "TTD",
+      "cik": "0001671933",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 931,
+      "matched_concepts": 10,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "APP",
+      "cik": "0001751008",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 524,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "PTC",
+      "cik": "0000857005",
+      "taxonomies": [
+        "dei",
+        "ffd",
+        "invest",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1647,
+      "matched_concepts": 12,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0930"
+    },
+    {
+      "ticker": "TYL",
+      "cik": "0000860731",
+      "taxonomies": [
+        "dei",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1493,
+      "matched_concepts": 10,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "MANH",
+      "cik": "0001056696",
+      "taxonomies": [
+        "dei",
+        "ffd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1715,
+      "matched_concepts": 12,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "CRWD",
+      "cik": "0001535527",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 813,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0131"
+    },
+    {
+      "ticker": "PANW",
+      "cik": "0001327567",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "invest",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 2122,
+      "matched_concepts": 14,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0731"
+    },
+    {
+      "ticker": "FTNT",
+      "cik": "0001262039",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "invest",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1858,
+      "matched_concepts": 13,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "ZS",
+      "cik": "0001713683",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 930,
+      "matched_concepts": 11,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0731"
+    },
+    {
+      "ticker": "NET",
+      "cik": "0001477333",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 767,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "OKTA",
+      "cik": "0001660134",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1023,
+      "matched_concepts": 11,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0131"
+    },
+    {
+      "ticker": "S",
+      "cik": "0001583708",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 581,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0131"
+    },
+    {
+      "ticker": "SNOW",
+      "cik": "0001640147",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 650,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0131"
+    },
+    {
+      "ticker": "DDOG",
+      "cik": "0001561550",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 765,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "MDB",
+      "cik": "0001441816",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 975,
+      "matched_concepts": 11,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0131"
+    },
+    {
+      "ticker": "GTLB",
+      "cik": "0001653482",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 553,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0131"
+    },
+    {
+      "ticker": "ESTC",
+      "cik": "0001707753",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 798,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0430"
+    },
+    {
+      "ticker": "FROG",
+      "cik": "0001800667",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 662,
+      "matched_concepts": 10,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "DOCN",
+      "cik": "0001582961",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 688,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "IOT",
+      "cik": "0001642896",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 498,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0130"
+    },
+    {
+      "ticker": "DOCU",
+      "cik": "0001261333",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 804,
+      "matched_concepts": 8,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0131"
+    },
+    {
+      "ticker": "TWLO",
+      "cik": "0001447669",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1035,
+      "matched_concepts": 11,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "BILL",
+      "cik": "0001786352",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 862,
+      "matched_concepts": 10,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0630"
+    },
+    {
+      "ticker": "PCOR",
+      "cik": "0001611052",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 585,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "WK",
+      "cik": "0001445305",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1685,
+      "matched_concepts": 11,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "FIVN",
+      "cik": "0001288847",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1914,
+      "matched_concepts": 11,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "BOX",
+      "cik": "0001372612",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1254,
+      "matched_concepts": 11,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0131"
+    },
+    {
+      "ticker": "DBX",
+      "cik": "0001467623",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 845,
+      "matched_concepts": 11,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "ZM",
+      "cik": "0001585521",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 861,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0131"
+    },
+    {
+      "ticker": "GWRE",
+      "cik": "0001528396",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "invest",
+        "srt",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1771,
+      "matched_concepts": 12,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0731"
+    },
+    {
+      "ticker": "PAYC",
+      "cik": "0001590955",
+      "taxonomies": [
+        "dei",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1136,
+      "matched_concepts": 10,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "PCTY",
+      "cik": "0001591698",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "ffd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 1573,
+      "matched_concepts": 11,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0630"
+    },
+    {
+      "ticker": "U",
+      "cik": "0001810806",
+      "taxonomies": [
+        "dei",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 660,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "1231"
+    },
+    {
+      "ticker": "PATH",
+      "cik": "0001734722",
+      "taxonomies": [
+        "dei",
+        "ecd",
+        "us-gaap"
+      ],
+      "us_gaap_fact_rows": 603,
+      "matched_concepts": 9,
+      "has_10k_filings": true,
+      "has_foreign_filings": false,
+      "fiscal_year_end": "0131"
+    }
+  ],
+  "artifacts": [
+    {
+      "source": "sec_tickers",
+      "url": "https://www.sec.gov/files/company_tickers_exchange.json",
+      "local_path": "data/bronze/sec/company_tickers_exchange.json",
+      "sha256": "960da091e7c4ef77afc0362d6a89b084e399d1bde7104faf5cf9a9973dc11fcd",
+      "bytes": 517522,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_MSFT",
+      "url": "https://data.sec.gov/submissions/CIK0000789019.json",
+      "local_path": "data/bronze/sec/submissions/CIK0000789019.json",
+      "sha256": "79ffac766dceefdf0106ec4152e1b7d401cb804c791cf99c05abe3f59dbf1ff4",
+      "bytes": 186996,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_MSFT",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0000789019.json",
+      "sha256": "8c1903c041f5c27e86ed15f37debb1f41882b7904bba129ef9edc76478b1e8ea",
+      "bytes": 4938072,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_ORCL",
+      "url": "https://data.sec.gov/submissions/CIK0001341439.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001341439.json",
+      "sha256": "adaa18e843f9b1c902063816b07e7167392ecfe18b4551c04125ffb8a2525558",
+      "bytes": 158819,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_ORCL",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001341439.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001341439.json",
+      "sha256": "715c9a7a161d9f14ee25ac532fc037304b9aa56eb9eb51ec609aa89b6e6fc785",
+      "bytes": 4016780,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_ADBE",
+      "url": "https://data.sec.gov/submissions/CIK0000796343.json",
+      "local_path": "data/bronze/sec/submissions/CIK0000796343.json",
+      "sha256": "d48c60129ad20206ea1c209be17515acb4a20d8d0aba78785dab8a0ae92215f5",
+      "bytes": 161825,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_ADBE",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000796343.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0000796343.json",
+      "sha256": "86a5689aa9aa7b0f9e95be21b48b0305376e014c8dbf3b8bb3b4b131f1b6a0c4",
+      "bytes": 4334956,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_CRM",
+      "url": "https://data.sec.gov/submissions/CIK0001108524.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001108524.json",
+      "sha256": "0b816c0a845826f347a7c0718445a26b0d6f3d752ba89e6df613ed3cdf16e8dd",
+      "bytes": 156676,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_CRM",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001108524.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001108524.json",
+      "sha256": "b3dcfe9190ea38765fe8752e5cf2a9727b1ee31e9586595521f09dde5fcc29e4",
+      "bytes": 4797628,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_INTU",
+      "url": "https://data.sec.gov/submissions/CIK0000896878.json",
+      "local_path": "data/bronze/sec/submissions/CIK0000896878.json",
+      "sha256": "8baed2e4372d31abbe127ec4ea93ab0bab09bb98d5253b02bac75e11f3ec0167",
+      "bytes": 170407,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_INTU",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000896878.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0000896878.json",
+      "sha256": "15b91e0ad3c1ed3fcf9b161bde1db511f93a8ca5fc4dfd1dcbb4488f22198886",
+      "bytes": 4471064,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_NOW",
+      "url": "https://data.sec.gov/submissions/CIK0001373715.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001373715.json",
+      "sha256": "ee2143e1981a7439b85e71bcb0ed74a1d5e7a9ecad1f7041b1a452b48fbe4f0f",
+      "bytes": 159065,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_NOW",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001373715.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001373715.json",
+      "sha256": "427e2a9a58b944b34e0c7bb9560fdb7183de326e4fa9d880b5957e3025a0687e",
+      "bytes": 3321069,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_SNPS",
+      "url": "https://data.sec.gov/submissions/CIK0000883241.json",
+      "local_path": "data/bronze/sec/submissions/CIK0000883241.json",
+      "sha256": "9f8a211e23d2978f38c7b803ed6e33ee353917fdc465320fbe4536a5a91a234b",
+      "bytes": 159785,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_SNPS",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000883241.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0000883241.json",
+      "sha256": "785f37a91f7ecd7992b85088c2f9644aa126848c74d3acf830d705e4a2df5b60",
+      "bytes": 4363184,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_CDNS",
+      "url": "https://data.sec.gov/submissions/CIK0000813672.json",
+      "local_path": "data/bronze/sec/submissions/CIK0000813672.json",
+      "sha256": "a471861ed387292c496d4f7e598d0a5a6215195cc990681a54a6bf2d7638f724",
+      "bytes": 158078,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_CDNS",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000813672.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0000813672.json",
+      "sha256": "977d8d6f1e734ae36782942fe5dcd7a2428633ae81589c7777d1ea88af5b44da",
+      "bytes": 3709263,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_ADSK",
+      "url": "https://data.sec.gov/submissions/CIK0000769397.json",
+      "local_path": "data/bronze/sec/submissions/CIK0000769397.json",
+      "sha256": "56485458cdb5d24edad0357a3cc4216331d81bc438bb4521011a4e5761e203ac",
+      "bytes": 162131,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_ADSK",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000769397.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0000769397.json",
+      "sha256": "5e5b795e1525b248f786ae433024d7f0cae9dc0437222ff2210be6a9a7a645c9",
+      "bytes": 4253656,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_PLTR",
+      "url": "https://data.sec.gov/submissions/CIK0001321655.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001321655.json",
+      "sha256": "37280d64d4b6e8bab46da1d2ac9985a157fa756929d01f1f0ba2e5c3ee8f498d",
+      "bytes": 159160,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_PLTR",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001321655.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001321655.json",
+      "sha256": "2065b0809667e777bd4d328054beef84f271da4ec2f29481765a63009f19f7f8",
+      "bytes": 1288128,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_WDAY",
+      "url": "https://data.sec.gov/submissions/CIK0001327811.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001327811.json",
+      "sha256": "3d2c3a0a568d72e8f1c5b8f1d67cd603b9edc243a94e9750c361c3f7b846c7f6",
+      "bytes": 161451,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_WDAY",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001327811.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001327811.json",
+      "sha256": "f3ab5b80cb55104226db9a2a3697a89d50956a3e4e4b88e8f74d8f2f87d9d6e5",
+      "bytes": 3400335,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_TEAM",
+      "url": "https://data.sec.gov/submissions/CIK0001650372.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001650372.json",
+      "sha256": "f5318326598dca7d9b157c8bd6411d24d44d50c64d701d02a234f188b413af94",
+      "bytes": 164411,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_TEAM",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001650372.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001650372.json",
+      "sha256": "99a2fa0466d8d58943d9b5617fbf3b47ebcb502a279bcfd423052d31c9e2e518",
+      "bytes": 1401552,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_SHOP",
+      "url": "https://data.sec.gov/submissions/CIK0001594805.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001594805.json",
+      "sha256": "57c22921294e8988be9c1a105860f38c7a27d6b70f8b9d250e09c0abdd7bcf02",
+      "bytes": 90958,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_SHOP",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001594805.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001594805.json",
+      "sha256": "1202314de96b87f617c7ea86379c9def933e4753dcd174c3248dfd5cee0b966d",
+      "bytes": 973494,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_HUBS",
+      "url": "https://data.sec.gov/submissions/CIK0001404655.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001404655.json",
+      "sha256": "67f7838b826160a3758381fc402a5d4baaf0f60ff89b432405f8e67fc43a9958",
+      "bytes": 154797,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_HUBS",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001404655.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001404655.json",
+      "sha256": "42a622ad0a950f16f6f08614e19e8f3a34fd37e988f99b2d32ad530d2c403da1",
+      "bytes": 2583100,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_VEEV",
+      "url": "https://data.sec.gov/submissions/CIK0001393052.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001393052.json",
+      "sha256": "a92e4d1e825bed50c9863fbd454f29bc746ecebac34bd5f0f20f1b13c7529e7a",
+      "bytes": 160039,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_VEEV",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001393052.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001393052.json",
+      "sha256": "205028bc3f79743528bb74525f83d3e14d9e873b94123c64af7245a2e3a540a0",
+      "bytes": 2910631,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_TTD",
+      "url": "https://data.sec.gov/submissions/CIK0001671933.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001671933.json",
+      "sha256": "e43c06de11af1d9ce712f774930fa086d8e8ebe474b0f6929207d1d92d3a9cfb",
+      "bytes": 159889,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_TTD",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001671933.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001671933.json",
+      "sha256": "ee2f5f2cafd128a92cdfbd9e401222d90066947e2605f5f04941ad6ced6b0b40",
+      "bytes": 1699062,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_APP",
+      "url": "https://data.sec.gov/submissions/CIK0001751008.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001751008.json",
+      "sha256": "a9312d46149a4d48e684cb7e974a6a05a49152196beafe0248dee4f6b0e2c1b5",
+      "bytes": 133654,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_APP",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001751008.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001751008.json",
+      "sha256": "5a74cbf4b23978e7967e78dc9fff11def18a0b96af2315f4c81bb4891fdf1789",
+      "bytes": 1228573,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_PTC",
+      "url": "https://data.sec.gov/submissions/CIK0000857005.json",
+      "local_path": "data/bronze/sec/submissions/CIK0000857005.json",
+      "sha256": "06f5588b7674a282e198507467eba60497efaae8224912e4a2904ab85ca2c9dc",
+      "bytes": 159786,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_PTC",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000857005.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0000857005.json",
+      "sha256": "e992cb24b2ede817a22e7a910d92e019967705ea454bfc6cb081d7797a58ea50",
+      "bytes": 3941816,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_TYL",
+      "url": "https://data.sec.gov/submissions/CIK0000860731.json",
+      "local_path": "data/bronze/sec/submissions/CIK0000860731.json",
+      "sha256": "3fec27150342d438f8f25fc0fc265380ce2a680e1b3f5425929002a99d95eb6a",
+      "bytes": 161242,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_TYL",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000860731.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0000860731.json",
+      "sha256": "a6869f8b01dfd86de5bcb8490d37d86432b278eb81b8ea990f4132a9de6e2aec",
+      "bytes": 3109062,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_MANH",
+      "url": "https://data.sec.gov/submissions/CIK0001056696.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001056696.json",
+      "sha256": "5bdec8cc64e138192827023d31fac67316fb18bf00855ea1d76a5dafa549e69c",
+      "bytes": 157833,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_MANH",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001056696.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001056696.json",
+      "sha256": "ff79da9fe116387c306c2d043300cdae42b4e0182088d155e588778e96091c0f",
+      "bytes": 2548297,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_CRWD",
+      "url": "https://data.sec.gov/submissions/CIK0001535527.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001535527.json",
+      "sha256": "61b26b77a331dabcdea461bd442125ee3a2b54fdd944896e8eba50762bb7535b",
+      "bytes": 155558,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_CRWD",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001535527.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001535527.json",
+      "sha256": "548a35b1b41837c602b93c13d7d3b7ede62aef1ed15a943f543aa00aafd82ed8",
+      "bytes": 2036975,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_PANW",
+      "url": "https://data.sec.gov/submissions/CIK0001327567.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001327567.json",
+      "sha256": "04b34f37bcbdcfd41f368cd7c9e3f0c0f3cc4c6dc6d1543ca7f095cc19df9f7a",
+      "bytes": 154692,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_PANW",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001327567.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001327567.json",
+      "sha256": "9be33326fbb9c4c7413aab9c30d0f33047efdfb99d6d8f5d55c4f6a2a2bf4e87",
+      "bytes": 3223708,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_FTNT",
+      "url": "https://data.sec.gov/submissions/CIK0001262039.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001262039.json",
+      "sha256": "747f323dd34e0c8c0bedb374c7c204372d0d9795b3af13a5f2d7cd7ec4fb6ac3",
+      "bytes": 156323,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_FTNT",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001262039.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001262039.json",
+      "sha256": "b29f9cfd9dc88b77b7ee4e957ac36599da40d1923ff1102ae0c82f3c2c78f1ae",
+      "bytes": 3515588,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_ZS",
+      "url": "https://data.sec.gov/submissions/CIK0001713683.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001713683.json",
+      "sha256": "93f77ad1095f3b5cf84f97d10a529dbdbe4d36ea5a8a081abaa74eddb33eda12",
+      "bytes": 152455,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_ZS",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001713683.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001713683.json",
+      "sha256": "48d48a36d610d10fcceb1dc09ad003a30d0d4dbe7e99ab78992c631a9570ac3f",
+      "bytes": 2076155,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_NET",
+      "url": "https://data.sec.gov/submissions/CIK0001477333.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001477333.json",
+      "sha256": "eea147d30db2611f194a05077f52436a4f1923c88d50c5f42458a12de9546966",
+      "bytes": 158153,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_NET",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001477333.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001477333.json",
+      "sha256": "133dc2f16d0c041aed84439f6f5569235b26a75006c02a74aa8cd2d891994fc0",
+      "bytes": 1716502,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_OKTA",
+      "url": "https://data.sec.gov/submissions/CIK0001660134.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001660134.json",
+      "sha256": "796c13b94cd441c96c2a7e55b395c5352f4a93c5e3e76e39b270c33883246f69",
+      "bytes": 158498,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_OKTA",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660134.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001660134.json",
+      "sha256": "25f74ade034fc0e909b26538087a483ff908af4d088165b47445a83db5acf7c9",
+      "bytes": 2051631,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_S",
+      "url": "https://data.sec.gov/submissions/CIK0001583708.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001583708.json",
+      "sha256": "315bc38561d7f8703edc0f816559f5dad251c47ce6f6de7ac2488936ce2a54dd",
+      "bytes": 130111,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_S",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001583708.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001583708.json",
+      "sha256": "31648c6be5245580507fdd468b17d29cee6ed0a410f8efddd102675120633b31",
+      "bytes": 1092518,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_SNOW",
+      "url": "https://data.sec.gov/submissions/CIK0001640147.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001640147.json",
+      "sha256": "e591bd9007a948dfe75a0ee0b213b0738b17409c4b298eafbc6ff8ea8ff957ee",
+      "bytes": 158138,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_SNOW",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001640147.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001640147.json",
+      "sha256": "788edbbbd8baf0eff3c6c2e8f746ad60ad4a97dee8a543bbc15159dc98880393",
+      "bytes": 1685668,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_DDOG",
+      "url": "https://data.sec.gov/submissions/CIK0001561550.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001561550.json",
+      "sha256": "8ff08374543279cbba3f558b075d5dd6c265b77fc00d387dc6800b24c2a95780",
+      "bytes": 156832,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_DDOG",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001561550.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001561550.json",
+      "sha256": "fb081a2414449772b46ce0ff959acb927a0945b160f2b100b567a32b811583d9",
+      "bytes": 1628725,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_MDB",
+      "url": "https://data.sec.gov/submissions/CIK0001441816.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001441816.json",
+      "sha256": "7b7e3d8ed11aeb2dbbd7d356a30ebb701013249c8eb34196aa8209c08ad3a6b5",
+      "bytes": 161482,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_MDB",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001441816.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001441816.json",
+      "sha256": "86cf7b95fec356b9e77654e8940760b3f25ee34ba99a84be331f8071f618b9ac",
+      "bytes": 2116207,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_GTLB",
+      "url": "https://data.sec.gov/submissions/CIK0001653482.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001653482.json",
+      "sha256": "d9c4885a2236cfc1e897431473f829d2ee6f29164c1381a7bc3d015ebc869bae",
+      "bytes": 110574,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_GTLB",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001653482.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001653482.json",
+      "sha256": "00f95f74aae9a9c1e622dc3d8b15fc81218350c933824da34fb59f3fba7fa609",
+      "bytes": 1366880,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_ESTC",
+      "url": "https://data.sec.gov/submissions/CIK0001707753.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001707753.json",
+      "sha256": "3358a0aa632fdb67ca169c56304f868a0cf2beb1c264388ce0611fc4da52cd39",
+      "bytes": 140430,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_ESTC",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001707753.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001707753.json",
+      "sha256": "49e634a11d916ff4d70b5117cb386fca66b1f64b90eebbc3e283630f6f8fadfc",
+      "bytes": 1906560,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_FROG",
+      "url": "https://data.sec.gov/submissions/CIK0001800667.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001800667.json",
+      "sha256": "406bf076a5540710485be6b2c4527b63aa9b3f5a4acbc9930e08c68cf9586740",
+      "bytes": 144767,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_FROG",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001800667.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001800667.json",
+      "sha256": "e1085e12a4946c54c29082884e58309d21125af08720cd7e19dd2dfcb9326916",
+      "bytes": 1414873,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_DOCN",
+      "url": "https://data.sec.gov/submissions/CIK0001582961.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001582961.json",
+      "sha256": "45b1c374acbfcfae0432377ddc8da62d006e6994093939d89ddccf92b8642113",
+      "bytes": 109137,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_DOCN",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001582961.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001582961.json",
+      "sha256": "e75a6e08732984a401e69357ac396a3590e0dce9607de09cc8cca77f68efa50a",
+      "bytes": 1528980,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_IOT",
+      "url": "https://data.sec.gov/submissions/CIK0001642896.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001642896.json",
+      "sha256": "ff4db5243ad1f99648a9e46a70dcaee5df8a7e61a2f18c8ea0509ef275cfbd5d",
+      "bytes": 157287,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_IOT",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001642896.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001642896.json",
+      "sha256": "354455f5c92a1452f5d532fa5ede116b15da30e631c34780acc1a86cb93d1273",
+      "bytes": 1033550,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_DOCU",
+      "url": "https://data.sec.gov/submissions/CIK0001261333.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001261333.json",
+      "sha256": "0659a4855071014267ec128c31d4306df01352140eacc0518a7d8995f8d8d322",
+      "bytes": 160821,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_DOCU",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001261333.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001261333.json",
+      "sha256": "5e813f7278c2683a4e5b34885d603caff9f5d6d2bd06e87d3503422c01e6265f",
+      "bytes": 1965584,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_TWLO",
+      "url": "https://data.sec.gov/submissions/CIK0001447669.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001447669.json",
+      "sha256": "bd491a9fe3e25050f8b7205a4d3cf9190b0ab486529fb56f222afe5281ba99c9",
+      "bytes": 161236,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_TWLO",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001447669.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001447669.json",
+      "sha256": "584c5665529ddb70e15b97e5b4a3f1b76d8091d9d8ad5c9116e138638d25102d",
+      "bytes": 2401058,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_BILL",
+      "url": "https://data.sec.gov/submissions/CIK0001786352.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001786352.json",
+      "sha256": "7e6cd7bd73baad38568e7c669b5a1f12c04900cf84e895cc5b0dcaf28fba6057",
+      "bytes": 152209,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_BILL",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001786352.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001786352.json",
+      "sha256": "146b6685f3115c5bac109d1fc8e6e74da88ab5d8c1ebe8b8c1db35a978d2be2f",
+      "bytes": 1697407,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_PCOR",
+      "url": "https://data.sec.gov/submissions/CIK0001611052.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001611052.json",
+      "sha256": "033d500c4c6cd560ccb46c9249c5deb474d1f9fff6ea3ad7f6c54cf43bf70dac",
+      "bytes": 136840,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_PCOR",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001611052.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001611052.json",
+      "sha256": "e672f4f1b6aadcbcf65db0acb4eefa01216f38b53e4db371a407d15a9d66eaba",
+      "bytes": 1314819,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_WK",
+      "url": "https://data.sec.gov/submissions/CIK0001445305.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001445305.json",
+      "sha256": "e83b5039167fc57699815e48d03184e7217c26724f0de09c0abb088110deea55",
+      "bytes": 151002,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_WK",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001445305.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001445305.json",
+      "sha256": "c2a43660ebd6671b293c80980476d3004133bd7f67f8dbb2ed2fcc9d5f184099",
+      "bytes": 2876648,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_FIVN",
+      "url": "https://data.sec.gov/submissions/CIK0001288847.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001288847.json",
+      "sha256": "98ca78add2f00ce71f52bac17a75e00f0350ae89bc908c119155819db50061ab",
+      "bytes": 163452,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_FIVN",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001288847.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001288847.json",
+      "sha256": "33b1457d0ff3e41b5cbc39b21bfabc3d18217986e9c951bfca6f78f7e684f583",
+      "bytes": 2980991,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_BOX",
+      "url": "https://data.sec.gov/submissions/CIK0001372612.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001372612.json",
+      "sha256": "a76fd65ac7ce1cf6d5a1dc8e186ba07438827ee26da24d976b6dbbc8e654d36a",
+      "bytes": 158510,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_BOX",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001372612.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001372612.json",
+      "sha256": "63f9e6d4ed9ef0c7e195a3580f19fb756acd010a877d156d01fb0f6043c825e6",
+      "bytes": 2504201,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_DBX",
+      "url": "https://data.sec.gov/submissions/CIK0001467623.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001467623.json",
+      "sha256": "e8fa95c799fa386bd43bdb000eb7706e21669ff1a412d8097e99ee0190d9e582",
+      "bytes": 162397,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_DBX",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001467623.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001467623.json",
+      "sha256": "efd18e4de1c08f493a242e2ac54f824247b4ac5e57213edf4b416dd330675f0e",
+      "bytes": 2084720,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_ZM",
+      "url": "https://data.sec.gov/submissions/CIK0001585521.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001585521.json",
+      "sha256": "f75ab72379c0a8a489c3785f8e6c47ebc4c67fa8bbd2a14e6f2879d2f4a1f6e0",
+      "bytes": 161654,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_ZM",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001585521.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001585521.json",
+      "sha256": "7bbccb5ead0cbedee1eb6c419493027b15d622f4faa43ad8d4312d5bb699152e",
+      "bytes": 1734055,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_GWRE",
+      "url": "https://data.sec.gov/submissions/CIK0001528396.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001528396.json",
+      "sha256": "74c99c310366c8f27c47caefce1f04099d0a15a2923f8455c20ddb23c6f8f03e",
+      "bytes": 160415,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_GWRE",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001528396.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001528396.json",
+      "sha256": "bd06f66382214b0914a00207c858a96362e05dc6ab20e25f40c18b7c38f9a80a",
+      "bytes": 3668217,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_PAYC",
+      "url": "https://data.sec.gov/submissions/CIK0001590955.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001590955.json",
+      "sha256": "e2e86ae8c459e81724aa196620d53b76bef2cc0ea347f69cc5df847e23b094fe",
+      "bytes": 158153,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_PAYC",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001590955.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001590955.json",
+      "sha256": "1349735a7d6fd6b36ccdf1eec5766623d622b5c83742e9bc82121fbef10984cf",
+      "bytes": 2391465,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_PCTY",
+      "url": "https://data.sec.gov/submissions/CIK0001591698.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001591698.json",
+      "sha256": "a98ed0c5f4e66a931f1a12a0a32dc22ced0029cd50954a4b24eb362242f77b3e",
+      "bytes": 160830,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_PCTY",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001591698.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001591698.json",
+      "sha256": "cbf6ff0ff42dd59cf1c5efe36d0cb6009168c4e07b004431f603606a566da9ba",
+      "bytes": 2451845,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_U",
+      "url": "https://data.sec.gov/submissions/CIK0001810806.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001810806.json",
+      "sha256": "45ad1e8a451d7d372384e712d2ee46e343632c45af42f07da35026b347961bb3",
+      "bytes": 156147,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_U",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001810806.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001810806.json",
+      "sha256": "6932f66a924adaf8bf47fbbcb7b0636315c9c46470d602576cad12311b69409a",
+      "bytes": 1368142,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_submission_PATH",
+      "url": "https://data.sec.gov/submissions/CIK0001734722.json",
+      "local_path": "data/bronze/sec/submissions/CIK0001734722.json",
+      "sha256": "69151cce064e47e6d64e8d02bfed9360adbdc0d4adaf5f67cc2c542439e60a3a",
+      "bytes": 112216,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_companyfacts_PATH",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001734722.json",
+      "local_path": "data/bronze/sec/companyfacts/CIK0001734722.json",
+      "sha256": "8367977c71f2d90ef145b4601f4f66bcc240c90a80c28dd095a0424741268b21",
+      "bytes": 1520017,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "sec_frames_cy2025",
+      "url": "https://data.sec.gov/api/xbrl/frames/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax/USD/CY2025.json",
+      "local_path": "data/bronze/sec/frames_cy2025.json",
+      "sha256": "a5743e40eab3b9d555d193dbff9033cb74036fe62958c591b3a211e5c95cd003",
+      "bytes": 417962,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "fred_dgs10",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
+      "local_path": "data/bronze/fred/dgs10.csv",
+      "sha256": "b528a65a295dbc0c6e58785ff7e22f340f5e6ad30ddd29a36d8b7b53679a582f",
+      "bytes": 269803,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    },
+    {
+      "source": "bls_series",
+      "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+      "local_path": "data/bronze/bls/bls_series.json",
+      "sha256": "f9ab2a6bd1f86ae35362d5ff6736620a7da6ad917cad30bf673978e70c29732b",
+      "bytes": 20949,
+      "fetched_live": false,
+      "ingested_at_utc": "2026-12-22T10:55:03.372283Z"
+    }
+  ]
+}

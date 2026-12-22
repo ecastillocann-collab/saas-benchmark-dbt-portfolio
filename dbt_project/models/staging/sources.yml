@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    loaded_at_field: _ingested_at_utc
+    freshness:
+      warn_after: {count: 7, period: day}
+      error_after: {count: 14, period: day}
+    tables:
+      - name: sec_submissions
+        description: "SEC EDGAR company submissions metadata for public software/SaaS peers."
+      - name: sec_company_facts
+        description: "SEC EDGAR XBRL US-GAAP USD duration facts from 10-K/10-Q filings."
+      - name: sec_frames_cy2025
+        description: "SEC EDGAR XBRL Frames CY2025 annual revenue cross-check table."
+      - name: fred_dgs10
+        description: "FRED 10-Year Treasury Constant Maturity Rate (DGS10) daily observations."
+      - name: bls_series
+        description: "BLS Public API v2 monthly time series (CES5051320001 and CUUR0000SA0)."

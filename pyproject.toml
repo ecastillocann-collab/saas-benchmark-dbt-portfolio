@@ -1,0 +1,18 @@
+[project]
+name = "saas-benchmark-dbt-portfolio"
+version = "0.1.0"
+description = "Public Software & SaaS Margin & Efficiency Benchmark (SEC EDGAR XBRL + FRED + BLS + dbt Core + DuckDB)"
+requires-python = ">=3.11"
+dependencies = [
+    "dbt-core>=1.9.0",
+    "dbt-duckdb>=1.9.0",
+    "duckdb>=1.1.0",
+    "pandas>=2.2.0",
+    "pyarrow>=17.0.0",
+    "requests>=2.32.0",
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

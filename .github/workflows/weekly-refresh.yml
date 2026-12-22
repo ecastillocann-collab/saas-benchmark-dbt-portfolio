@@ -1,0 +1,45 @@
+name: Weekly SaaS Benchmark Refresh
+
+on:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+jobs:
+  refresh-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python 3.12 and install dependencies
+        run: |
+          uv venv .venv --python 3.12
+          uv pip install --python .venv/bin/python dbt-core dbt-duckdb duckdb pandas pyarrow requests pytest
+
+      - name: Run live Bronze ingestion (SEC EDGAR, FRED, BLS)
+        run: |
+          PYTHONPATH=src .venv/bin/python -m saas_benchmark.ingest --force
+
+      - name: Verify dbt source freshness
+        working-directory: dbt_project
+        run: |
+          ../.venv/bin/dbt source freshness --profiles-dir .
+
+      - name: Run dbt build (models, SCD2 snapshots, schema & singular tests)
+        working-directory: dbt_project
+        run: |
+          ../.venv/bin/dbt build --profiles-dir .
+
+      - name: Export Gold Kimball marts to CSV and Parquet
+        run: |
+          PYTHONPATH=src .venv/bin/python -m saas_benchmark.export_gold
+
+      - name: Run pytest verification suite
+        run: |
+          PYTHONPATH=src .venv/bin/pytest -v
