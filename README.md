@@ -87,7 +87,7 @@ Located in `powerbi/SaaSBenchmark.pbip` with source-controlled TMDL definitions 
 | **SCD2 Snapshot Row Counts** | `snap_company_metadata`: **49** · `snap_financial_revisions`: **3,623** |
 | **`dbt source freshness`** | **5 / 5 PASS** |
 | **`dbt build` (Models + Snapshots + Tests)** | **58 / 58 PASS** (14 models, 2 snapshots, 42 tests, 0 warnings, 0 errors) |
-| **`pytest -v`** | **19 / 19 PASS** (parsers, quarter derivation, fiscal alignment, Rule of 40 invariants, DuckDB/CSV/Parquet parity) |
+| **`pytest -v`** | **21 / 21 PASS** (parsers, quarter derivation, fiscal alignment, Rule of 40 invariants, DuckDB/CSV/Parquet parity, SCD2 snapshot state persistence) |
 
 ## Repository Layout
 
