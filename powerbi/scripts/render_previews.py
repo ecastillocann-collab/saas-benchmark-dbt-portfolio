@@ -5,13 +5,14 @@ from real Gold star-schema CSVs using inline SVG + headless Google Chrome.
 
 import csv
 import html
-import math
 import os
+import re
 import statistics
 import struct
 import subprocess
 import tempfile
 from collections import defaultdict
+from decimal import ROUND_HALF_UP, Decimal
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GOLD_DIR = os.path.join(BASE_DIR, "data", "gold")
@@ -35,24 +36,36 @@ def esc(s):
 
 
 def r_half_up(v, decimals=2):
-    factor = 10 ** decimals
-    return math.floor(v * factor + 0.5) / factor if v >= 0 else -math.floor(-v * factor + 0.5) / factor
+    """Round half away from zero on the decimal value, like DAX FORMAT and ROUND (8.885 -> 8.89).
+
+    Python's own formatting works on the binary float and gives 8.88.
+    """
+    size = Decimal(str(round(abs(v), 10))).quantize(Decimal(1).scaleb(-decimals), ROUND_HALF_UP)
+    return -size if v < 0 and size else size
+
+
+def fmt_num(v, signed=False, decimals=2, unit=""):
+    if v is None:
+        return "—"
+    return f"{r_half_up(v, decimals):{'+' if signed else ''}}{unit}"
 
 
 def fmt_pct(v, signed=False, decimals=2):
-    if v is None:
-        return "—"
-    if signed:
-        return f"{v:+.{decimals}f}%"
-    return f"{v:.{decimals}f}%"
+    return fmt_num(v, signed, decimals, "%")
 
 
 def fmt_pp(v, signed=True, decimals=2):
-    if v is None:
-        return "—"
-    if signed:
-        return f"{v:+.{decimals}f} pp"
-    return f"{v:.{decimals}f} pp"
+    return fmt_num(v, signed, decimals, " pp")
+
+
+def margin_wedge(opm, ex_sbc, fcfm):
+    return f"{fmt_pct(opm, True)} GAAP OpM vs. {fmt_pct(ex_sbc, True)} Ex-SBC ({fmt_pct(fcfm, True)} FCFM)"
+
+
+def measure_count():
+    path = os.path.join(BASE_DIR, "powerbi", "SaaSBenchmark.SemanticModel", "definition", "tables", "_Measures.tmdl")
+    with open(path, encoding="utf-8") as f:
+        return len(re.findall(r"^\tmeasure ", f.read(), re.M))
 
 
 def median_clean(vals):
@@ -492,6 +505,10 @@ def build_page1(sc_rows):
     leader = q3_sorted[0]
     shop = next(r for r in q3 if r["ticker"] == "SHOP")
     shop_rank = next(i + 1 for i, r in enumerate(q3_sorted) if r["ticker"] == "SHOP")
+    runner_up = q3_sorted[1]
+    orcl = next(r for r in q3 if r["ticker"] == "ORCL")
+    med_growth = median_clean([r["_growth"] for r in q3])
+    med_opm = median_clean([r["_opm"] for r in q3])
 
     # Scatter SVG (width=1020, height=690)
     W, H = 1020, 690
@@ -551,13 +568,13 @@ def build_page1(sc_rows):
 
     # Plot points
     callouts = {
-        "PLTR": (-16, 18, "end", "PLTR · 142.8%"),
-        "APP": (-16, -12, "end", "APP · 133.7%"),
-        "MSFT": (14, -14, "start", "MSFT · 68.6%"),
-        "ORCL": (16, -18, "start", "ORCL · 64.4% (-27.9% FCFM)"),
-        "FTNT": (15, 16, "start", "FTNT · 54.4%"),
-        "DOCN": (18, -22, "start", "DOCN · 50.2%"),
-        "SHOP": (-18, -14, "end", "SHOP (#11) · 46.8%"),
+        "PLTR": (-16, 18, "end"),
+        "APP": (-16, -12, "end"),
+        "MSFT": (14, -14, "start"),
+        "ORCL": (16, -18, "start"),
+        "FTNT": (15, 16, "start"),
+        "DOCN": (18, -22, "start"),
+        "SHOP": (-18, -14, "end"),
     }
 
     # Non-callout points first
@@ -574,8 +591,11 @@ def build_page1(sc_rows):
         )
 
     # Callout points + leader lines + pills
-    for tkr, (dx, dy, anchor, label) in callouts.items():
+    for tkr, (dx, dy, anchor) in callouts.items():
         r = next(x for x in q3 if x["ticker"] == tkr)
+        label = f"{tkr}{f' (#{shop_rank})' if tkr == 'SHOP' else ''} · {fmt_pct(r['_r40_op'], decimals=1)}"
+        if r["_fcfm"] < 0:
+            label += f" ({fmt_pct(r['_fcfm'], decimals=1)} FCFM)"
         cx, cy = sx(r["_opm"]), sy(r["_growth"])
         col = "#D97706" if tkr == "SHOP" else ("#DC2626" if tkr == "ORCL" else TIER_COLORS[r["peer_tier"]])
         svg.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="8.5" fill="{col}" fill-opacity="0.18"/>')
@@ -646,23 +666,23 @@ def build_page1(sc_rows):
           <div class="kpi-val">{fmt_pct(med_r40_op)}</div>
           <span class="kpi-pill pill-blue">FCF: {fmt_pct(med_r40_fcf)}</span>
         </div>
-        <div class="kpi-sub">+{med_r40_fcf - med_r40_op:.2f} pp FCF vs. GAAP OpInc spread (SBC &amp; CapEx wedge)</div>
+        <div class="kpi-sub">{fmt_pp(med_r40_fcf - med_r40_op)} FCF vs. GAAP OpInc spread (SBC &amp; CapEx wedge)</div>
       </div>
       <div class="kpi-card" style="--accent:#0D9488;">
         <div class="kpi-kicker">Rule of 40 Pass Rate (&gt;= 40%)</div>
         <div class="kpi-row">
-          <div class="kpi-val">{pass_op / len(q3) * 100:.1f}%</div>
+          <div class="kpi-val">{fmt_pct(pass_op / len(q3) * 100, decimals=1)}</div>
           <span class="kpi-pill pill-teal">{pass_op} / 49 OpInc</span>
         </div>
-        <div class="kpi-sub">{pass_fcf} / 49 ({pass_fcf / len(q3) * 100:.1f}%) clear 40% on Free Cash Flow basis</div>
+        <div class="kpi-sub">{pass_fcf} / 49 ({fmt_pct(pass_fcf / len(q3) * 100, decimals=1)}) clear 40% on Free Cash Flow basis</div>
       </div>
       <div class="kpi-card" style="--accent:#0B192C;">
         <div class="kpi-kicker">Top Efficiency Leader (2026Q3)</div>
         <div class="kpi-row">
           <div class="kpi-val">{esc(leader['ticker'])} · {fmt_pct(leader['_r40_op'])}</div>
-          <span class="kpi-pill pill-slate">#2 APP 133.72%</span>
+          <span class="kpi-pill pill-slate">#2 {esc(runner_up['ticker'])} {fmt_pct(runner_up['_r40_op'])}</span>
         </div>
-        <div class="kpi-sub">95.87% YoY growth · 46.89% GAAP OpM · 51.72% FCFM</div>
+        <div class="kpi-sub">{fmt_pct(leader['_growth'])} YoY growth · {fmt_pct(leader['_opm'])} GAAP OpM · {fmt_pct(leader['_fcfm'])} FCFM</div>
       </div>
       <div class="kpi-card" style="--accent:#D97706;">
         <div class="kpi-kicker">Canadian Large-Cap Benchmark</div>
@@ -670,7 +690,7 @@ def build_page1(sc_rows):
           <div class="kpi-val">SHOP · {fmt_pct(shop['_r40_op'])}</div>
           <span class="kpi-pill pill-amber">Rank #{shop_rank} / 49</span>
         </div>
-        <div class="kpi-sub">31.58% YoY growth · 15.18% OpM · 3.74% SBC intensity</div>
+        <div class="kpi-sub">{fmt_pct(shop['_growth'])} YoY growth · {fmt_pct(shop['_opm'])} OpM · {fmt_pct(shop['_sbc'])} SBC intensity</div>
       </div>
     </div>
 
@@ -687,7 +707,7 @@ def build_page1(sc_rows):
         <div style="flex:1; min-height:0;">{scatter_svg}</div>
         <div class="footer-note">
           <span>Source: mart_saas_efficiency_scorecard · 2026Q3 complete (49/49 peers; 2026Q4 has early filers like ORCL only)</span>
-          <span style="white-space:nowrap;">Med Growth: 17.53% · Med OpM: 12.58%</span>
+          <span style="white-space:nowrap;">Med Growth: {fmt_pct(med_growth)} · Med OpM: {fmt_pct(med_opm)}</span>
         </div>
       </div>
 
@@ -719,7 +739,7 @@ def build_page1(sc_rows):
           </table>
         </div>
         <div class="footer-note">
-          <span>Amber row = Canadian benchmark (SHOP #11) · Coral row = GAAP vs. FCF divergence (ORCL -27.89% FCFM)</span>
+          <span>Amber row = Canadian benchmark (SHOP #{shop_rank}) · Coral row = GAAP vs. FCF divergence (ORCL {fmt_pct(orcl['_fcfm'])} FCFM)</span>
         </div>
       </div>
     </div>
@@ -754,7 +774,8 @@ def build_page2(sc_rows, macro_rows):
             "emp_yoy": fnum(rows[0]["software_emp_yoy_pct"]),
         })
 
-    # Regime aggregates across all 1,386 scored peer-quarters (exact match to decision.md)
+    # Regime aggregates across all scored peer-quarters, as in decision.md. This includes the one
+    # 2026Q4 row (ORCL), which the quarterly timeline above leaves out.
     scored_all = [r for r in sc_rows if fnum(r["revenue_yoy_growth_pct"]) is not None]
     by_reg = defaultdict(list)
     for r in scored_all:
@@ -782,15 +803,9 @@ def build_page2(sc_rows, macro_rows):
 
     zirp = reg_stats["ZIRP (<2.0%)"]
     hfl = reg_stats["Higher-for-Longer (>=3.5%)"]
-    zirp["growth"] = r_half_up(zirp["growth"], 2)
-    zirp["opm"] = r_half_up(zirp["opm"], 2)
-    zirp["fcfm"] = r_half_up(zirp["fcfm"], 2)
-    hfl["growth"] = r_half_up(hfl["growth"], 2)
-    hfl["opm"] = r_half_up(hfl["opm"], 2)
-    hfl["fcfm"] = r_half_up(hfl["fcfm"], 2)
-    d_growth = hfl["growth"] - zirp["growth"]
-    d_opm = hfl["opm"] - zirp["opm"]
-    d_fcfm = hfl["fcfm"] - zirp["fcfm"]
+    hiking = reg_stats["Hiking / Transition (2.0%-3.5%)"]
+    # Differences of medians rounded to 0.01%, like the Rate-Regime Delta measures
+    d_growth, d_opm, d_fcfm = (r_half_up(hfl[k]) - r_half_up(zirp[k]) for k in ("growth", "opm", "fcfm"))
 
     # --- Top Timeline SVG (W=1820, H=355) ---
     W, H = 1820, 355
@@ -866,10 +881,10 @@ def build_page2(sc_rows, macro_rows):
     last = q_data[-1]
     ex = tx(n_q - 1)
     end_labels = [
-        (syr(last["dgs10"]), "#D97706", f"10Y {last['dgs10']:.2f}%"),
-        (syl(last["fcfm"]), "#0D9488", f"FCFM {last['fcfm']:.1f}%"),
-        (syl(last["growth"]), "#1D4ED8", f"Growth {last['growth']:.1f}%"),
-        (syl(last["opm"]), "#0B192C", f"OpM {last['opm']:.1f}%"),
+        (syr(last["dgs10"]), "#D97706", f"10Y {fmt_pct(last['dgs10'])}"),
+        (syl(last["fcfm"]), "#0D9488", f"FCFM {fmt_pct(last['fcfm'], decimals=1)}"),
+        (syl(last["growth"]), "#1D4ED8", f"Growth {fmt_pct(last['growth'], decimals=1)}"),
+        (syl(last["opm"]), "#0B192C", f"OpM {fmt_pct(last['opm'], decimals=1)}"),
     ]
     # Sort by y and enforce minimum 21px vertical spacing
     end_labels.sort(key=lambda t: t[0])
@@ -924,7 +939,7 @@ def build_page2(sc_rows, macro_rows):
             bh = max(2, abs(y0 - vy))
             svg2.append(f'<rect x="{bx:.1f}" y="{top:.1f}" width="{bar_w}" height="{bh:.1f}" rx="4" fill="{rcol}" fill-opacity="0.9"/>')
             lbl_y = top - 6 if val >= 0 else top + bh + 13
-            svg2.append(f'<text x="{bx + bar_w/2:.1f}" y="{lbl_y:.1f}" text-anchor="middle" font-size="10.5" font-weight="700" fill="{rcol}">{val:.1f}%</text>')
+            svg2.append(f'<text x="{bx + bar_w/2:.1f}" y="{lbl_y:.1f}" text-anchor="middle" font-size="10.5" font-weight="700" fill="{rcol}">{fmt_pct(val, decimals=1)}</text>')
         svg2.append(f'<text x="{cx:.1f}" y="{BH - 10}" text-anchor="middle" font-size="12" font-weight="600" fill="#0B192C">{esc(mlbl)}</text>')
 
     svg2.append("</svg>")
@@ -972,20 +987,20 @@ def build_page2(sc_rows, macro_rows):
     px, py = esx(peak_i), esy(vals[peak_i])
     tx_, ty_ = esx(trough_i), esy(vals[trough_i])
     svg3.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.5" fill="#D97706" stroke="#FFFFFF" stroke-width="1.5"/>')
-    svg3.append(f'<text x="{px + 10:.1f}" y="{py + 4:.1f}" font-size="11" font-weight="700" fill="#B45309">Peak +{vals[peak_i]:.1f}% ({m_sub[peak_i]["month_key"]})</text>')
+    svg3.append(f'<text x="{px + 10:.1f}" y="{py + 4:.1f}" font-size="11" font-weight="700" fill="#B45309">Peak {fmt_pct(vals[peak_i], True, 1)} ({m_sub[peak_i]["month_key"]})</text>')
     svg3.append(f'<circle cx="{tx_:.1f}" cy="{ty_:.1f}" r="4.5" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5"/>')
-    svg3.append(f'<text x="{tx_ + 10:.1f}" y="{ty_ + 4:.1f}" font-size="11" font-weight="700" fill="#DC2626">Trough {vals[trough_i]:+.1f}% ({m_sub[trough_i]["month_key"]})</text>')
+    svg3.append(f'<text x="{tx_ + 10:.1f}" y="{ty_ + 4:.1f}" font-size="11" font-weight="700" fill="#DC2626">Trough {fmt_pct(vals[trough_i], True, 1)} ({m_sub[trough_i]["month_key"]})</text>')
     # Latest point
     lx, ly = esx(len(vals)-1), esy(vals[-1])
     svg3.append(f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="4.5" fill="#0B192C" stroke="#FFFFFF" stroke-width="1.5"/>')
     svg3.append(f'<rect x="{lx - 118:.1f}" y="{ly - 48:.1f}" width="114" height="20" rx="4" fill="#FFFFFF" fill-opacity="0.95" stroke="#0B192C" stroke-width="1"/>')
-    svg3.append(f'<text x="{lx - 61:.1f}" y="{ly - 34.5:.1f}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0B192C">H4L Med +1.10%</text>')
+    svg3.append(f'<text x="{lx - 61:.1f}" y="{ly - 34.5:.1f}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0B192C">H4L Med {fmt_pct(hfl['emp_yoy'], True)}</text>')
     svg3.append(f'<line x1="{lx:.1f}" y1="{ly:.1f}" x2="{lx - 18:.1f}" y2="{ly - 28:.1f}" stroke="#0B192C" stroke-width="1" stroke-dasharray="2 2"/>')
     svg3.append("</svg>")
     emp_svg = "\n".join(svg3)
 
     body = f"""
-    {render_topbar(1, "Macro Cycle · 2019Q1–2026Q3 (1,386 Scored Peer-Quarters)")}
+    {render_topbar(1, f"Macro Cycle · {len(scored_all):,} Scored Peer-Quarters since 2019Q1")}
     <div class="kpi-strip">
       <div class="kpi-card" style="--accent:#DC2626;">
         <div class="kpi-kicker">Median YoY Growth Shift</div>
@@ -993,7 +1008,7 @@ def build_page2(sc_rows, macro_rows):
           <div class="kpi-val">{fmt_pp(d_growth)}</div>
           <span class="kpi-pill pill-coral">Compression</span>
         </div>
-        <div class="kpi-sub">ZIRP {zirp['growth']:.2f}% → Higher-for-Longer {hfl['growth']:.2f}%</div>
+        <div class="kpi-sub">ZIRP {fmt_pct(zirp['growth'])} → Higher-for-Longer {fmt_pct(hfl['growth'])}</div>
       </div>
       <div class="kpi-card" style="--accent:#0D9488;">
         <div class="kpi-kicker">Median GAAP Op Margin Shift</div>
@@ -1001,7 +1016,7 @@ def build_page2(sc_rows, macro_rows):
           <div class="kpi-val">{fmt_pp(d_opm)}</div>
           <span class="kpi-pill pill-teal">Expansion</span>
         </div>
-        <div class="kpi-sub">ZIRP {zirp['opm']:+.2f}% → Higher-for-Longer {hfl['opm']:+.2f}%</div>
+        <div class="kpi-sub">ZIRP {fmt_pct(zirp['opm'], True)} → Higher-for-Longer {fmt_pct(hfl['opm'], True)}</div>
       </div>
       <div class="kpi-card" style="--accent:#1D4ED8;">
         <div class="kpi-kicker">Median FCF Margin Shift</div>
@@ -1009,15 +1024,15 @@ def build_page2(sc_rows, macro_rows):
           <div class="kpi-val">{fmt_pp(d_fcfm)}</div>
           <span class="kpi-pill pill-blue">Cash Discipline</span>
         </div>
-        <div class="kpi-sub">ZIRP {zirp['fcfm']:.2f}% → Higher-for-Longer {hfl['fcfm']:.2f}%</div>
+        <div class="kpi-sub">ZIRP {fmt_pct(zirp['fcfm'])} → Higher-for-Longer {fmt_pct(hfl['fcfm'])}</div>
       </div>
       <div class="kpi-card" style="--accent:#0B192C;">
-        <div class="kpi-kicker">BLS Software Employment YoY</div>
+        <div class="kpi-kicker">BLS Software Employment YoY · Higher-for-Longer Median</div>
         <div class="kpi-row">
-          <div class="kpi-val">+1.10%</div>
-          <span class="kpi-pill pill-slate">Down from +11.84%</span>
+          <div class="kpi-val">{fmt_pct(hfl['emp_yoy'], True)}</div>
+          <span class="kpi-pill pill-slate">Down from {fmt_pct(zirp['emp_yoy'], True)}</span>
         </div>
-        <div class="kpi-sub">Peaked at +15.09% during Transition before hiring reset</div>
+        <div class="kpi-sub">Transition-regime median was {fmt_pct(hiking['emp_yoy'], True)}, before the hiring reset</div>
       </div>
     </div>
 
@@ -1041,7 +1056,7 @@ def build_page2(sc_rows, macro_rows):
       <div class="card">
         <div class="card-head">
           <div>
-            <div class="card-kicker">Regime Medians · 2019Q1–2026Q3</div>
+            <div class="card-kicker">Regime Medians · {len(scored_all):,} Scored Peer-Quarters</div>
             <div class="card-title">SaaS Efficiency Metrics Across Treasury Yield Regimes</div>
           </div>
           <div class="legend-row">
@@ -1059,7 +1074,7 @@ def build_page2(sc_rows, macro_rows):
             <div class="card-kicker">Labor Market Synchronization · BLS CES5051320001</div>
             <div class="card-title">US Software Publishers Employment YoY % (2019–2026)</div>
           </div>
-          <span class="kpi-pill pill-slate">Monthly Series · FRED + BLS</span>
+          <span class="kpi-pill pill-slate">Monthly Series · BLS</span>
         </div>
         <div style="flex:1; min-height:0;">{emp_svg}</div>
       </div>
@@ -1071,7 +1086,7 @@ def build_page2(sc_rows, macro_rows):
 # ===========================================================================
 # PAGE 3: SBC Drag & Margin Quality Audit (TTM 2025Q4–2026Q3)
 # ===========================================================================
-def build_page3(sc_rows):
+def build_page3(sc_rows, fact_rows):
     ttm_qs = {"2025Q4", "2026Q1", "2026Q2", "2026Q3"}
     ttm = [r for r in sc_rows if r["calendar_quarter_key"] in ttm_qs]
     by_tier = defaultdict(list)
@@ -1100,13 +1115,21 @@ def build_page3(sc_rows):
 
     # Top 10 Highest SBC peers in 2026Q3 (matches decision.md: GTLB, SNOW, ZS, FROG, S, ...)
     q3 = [r for r in sc_rows if r["calendar_quarter_key"] == "2026Q3" and fnum(r["sbc_pct_of_rev"]) is not None]
+    facts = {r["financial_quarter_sk"]: r for r in fact_rows}
     for r in q3:
         r["_opm"] = fnum(r["operating_margin_pct"])
         r["_sbc"] = fnum(r["sbc_pct_of_rev"])
-        r["_ex_sbc"] = r["_opm"] + r["_sbc"]
+        # From USD facts like the DAX measure: adding the two rounded mart columns is 0.01 pp off for some peers
+        fact = facts[r["financial_quarter_sk"]]
+        r["_ex_sbc"] = (fnum(fact["operating_income_usd"]) + fnum(fact["sbc_expense_usd"])) / fnum(fact["revenue_usd"]) * 100
         r["_fcfm"] = fnum(r["fcf_margin_pct"])
         r["_r40_op"] = fnum(r["rule_of_40_op_inc"])
     top10_sbc = sorted(q3, key=lambda r: r["_sbc"], reverse=True)[:10]
+    peak, second = top10_sbc[:2]
+    zs, frog = (next(r for r in q3 if r["ticker"] == t) for t in ("ZS", "FROG"))
+    tiers = {t["tier"]: t for t in tier_rows}
+    cloud, hyper, devops = (tiers[t] for t in ("Cloud & Security", "Hyperscale & Platform", "DevOps & Data Infra"))
+    assert cloud is tier_rows[0] and hyper is tier_rows[-1], "Highest Tier / Lowest Dilution pills no longer hold"
 
     # --- Tier Dilution Bridge SVG (W=960, H=400) ---
     W, H = 960, 400
@@ -1148,7 +1171,7 @@ def build_page3(sc_rows):
 
         # Midpoint SBC wedge label
         mid_x = (x_opm + x_ex) / 2
-        svg.append(f'<text x="{mid_x:.1f}" y="{cy - 11:.1f}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B91C1C">+{tr["sbc"]:.1f}% SBC</text>')
+        svg.append(f'<text x="{mid_x:.1f}" y="{cy - 11:.1f}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B91C1C">{fmt_pct(tr["sbc"], True, 1)} SBC</text>')
 
         # Dots: Navy = GAAP OpM, Blue = Ex-SBC OpM, Teal diamond = FCFM
         svg.append(f'<circle cx="{x_opm:.1f}" cy="{cy:.1f}" r="6.5" fill="#0B192C" stroke="#FFFFFF" stroke-width="1.8"/>')
@@ -1158,10 +1181,10 @@ def build_page3(sc_rows):
 
         # Right tabular readout
         opm_col = "#DC2626" if tr["opm"] < 0 else "#0B192C"
-        svg.append(f'<text x="{rx_cols[0]}" y="{cy+4:.1f}" text-anchor="end" font-size="12" font-weight="700" fill="{opm_col}">{tr["opm"]:+.2f}%</text>')
-        svg.append(f'<text x="{rx_cols[1]}" y="{cy+4:.1f}" text-anchor="end" font-size="12" font-weight="700" fill="#B91C1C">{tr["sbc"]:.2f}%</text>')
-        svg.append(f'<text x="{rx_cols[2]}" y="{cy+4:.1f}" text-anchor="end" font-size="12" font-weight="700" fill="#1D4ED8">{tr["ex_sbc"]:+.2f}%</text>')
-        svg.append(f'<text x="{rx_cols[3]}" y="{cy+4:.1f}" text-anchor="end" font-size="12" font-weight="700" fill="#0F766E">{tr["fcfm"]:.2f}%</text>')
+        svg.append(f'<text x="{rx_cols[0]}" y="{cy+4:.1f}" text-anchor="end" font-size="12" font-weight="700" fill="{opm_col}">{fmt_pct(tr["opm"], True)}</text>')
+        svg.append(f'<text x="{rx_cols[1]}" y="{cy+4:.1f}" text-anchor="end" font-size="12" font-weight="700" fill="#B91C1C">{fmt_pct(tr["sbc"])}</text>')
+        svg.append(f'<text x="{rx_cols[2]}" y="{cy+4:.1f}" text-anchor="end" font-size="12" font-weight="700" fill="#1D4ED8">{fmt_pct(tr["ex_sbc"], True)}</text>')
+        svg.append(f'<text x="{rx_cols[3]}" y="{cy+4:.1f}" text-anchor="end" font-size="12" font-weight="700" fill="#0F766E">{fmt_pct(tr["fcfm"])}</text>')
 
     svg.append("</svg>")
     bridge_svg = "\n".join(svg)
@@ -1196,26 +1219,26 @@ def build_page3(sc_rows):
       <div class="kpi-card" style="--accent:#DC2626;">
         <div class="kpi-kicker">Cloud &amp; Security SBC Drag (TTM)</div>
         <div class="kpi-row">
-          <div class="kpi-val">21.42%</div>
+          <div class="kpi-val">{fmt_pct(cloud['sbc'])}</div>
           <span class="kpi-pill pill-coral">Highest Tier</span>
         </div>
-        <div class="kpi-sub">-1.96% GAAP OpM vs. +20.84% Ex-SBC (+27.52% FCFM)</div>
+        <div class="kpi-sub">{margin_wedge(cloud['opm'], cloud['ex_sbc'], cloud['fcfm'])}</div>
       </div>
       <div class="kpi-card" style="--accent:#0D9488;">
         <div class="kpi-kicker">Hyperscale &amp; Platform SBC (TTM)</div>
         <div class="kpi-row">
-          <div class="kpi-val">8.88%</div>
+          <div class="kpi-val">{fmt_pct(hyper['sbc'])}</div>
           <span class="kpi-pill pill-teal">Lowest Dilution</span>
         </div>
-        <div class="kpi-sub">+28.84% GAAP OpM vs. +37.17% Ex-SBC (+30.98% FCFM)</div>
+        <div class="kpi-sub">{margin_wedge(hyper['opm'], hyper['ex_sbc'], hyper['fcfm'])}</div>
       </div>
       <div class="kpi-card" style="--accent:#D97706;">
         <div class="kpi-kicker">Peak SBC Outlier (2026Q3)</div>
         <div class="kpi-row">
-          <div class="kpi-val">GTLB · 26.29%</div>
-          <span class="kpi-pill pill-amber">#2 SNOW 25.31%</span>
+          <div class="kpi-val">{esc(peak['ticker'])} · {fmt_pct(peak['_sbc'])}</div>
+          <span class="kpi-pill pill-amber">#2 {esc(second['ticker'])} {fmt_pct(second['_sbc'])}</span>
         </div>
-        <div class="kpi-sub">-14.00% GAAP OpM vs. +12.29% Ex-SBC (+21.60% FCFM)</div>
+        <div class="kpi-sub">{margin_wedge(peak['_opm'], peak['_ex_sbc'], peak['_fcfm'])}</div>
       </div>
       <div class="kpi-card" style="--accent:#0B192C;">
         <div class="kpi-kicker">dbt &amp; Warehouse Quality Gate</div>
@@ -1266,12 +1289,12 @@ def build_page3(sc_rows):
             </div>
             <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:11px 14px;">
               <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.05em;">Gold · PBIP Star Schema</div>
-              <div style="font-size:14px;font-weight:700;color:#0B192C;margin-top:3px;">6 Tables · 28 DAX Measures</div>
-              <div style="font-size:11.5px;color:#475569;margin-top:2px;">1:1 CSV/Parquet parity · zero implicit measures · 1,583 co-qtrs</div>
+              <div style="font-size:14px;font-weight:700;color:#0B192C;margin-top:3px;">6 Tables · {measure_count()} DAX Measures</div>
+              <div style="font-size:11.5px;color:#475569;margin-top:2px;">1:1 CSV/Parquet parity · zero implicit measures · {len(sc_rows):,} co-qtrs</div>
             </div>
           </div>
           <div style="font-size:12px; color:#334155; line-height:1.45; background:#FFFBEB; border-left:3px solid #D97706; padding:9px 12px; border-radius:0 6px 6px 0;">
-            <strong style="color:#0B192C;">Operational Takeaway:</strong> Benchmark Cloud &amp; Security (21.42% SBC) and DevOps &amp; Data Infra (19.60% SBC) using <strong>both</strong> Rule of 40 (GAAP OpInc) and Rule of 40 (FCF) side-by-side — FCF margin alone masks a ~20% revenue equity-dilution transfer in those two tiers.
+            <strong style="color:#0B192C;">Operational Takeaway:</strong> Benchmark Cloud &amp; Security ({fmt_pct(cloud['sbc'])} SBC) and DevOps &amp; Data Infra ({fmt_pct(devops['sbc'])} SBC) using <strong>both</strong> Rule of 40 (GAAP OpInc) and Rule of 40 (FCF) side-by-side — FCF margin alone masks a ~20% revenue equity-dilution transfer in those two tiers.
           </div>
         </div>
       </div>
@@ -1281,7 +1304,7 @@ def build_page3(sc_rows):
           <div>
             <div class="card-kicker">Highest Equity-Dilution Outliers · 2026Q3</div>
             <div class="card-title">Top 10 Highest SBC % of Revenue Peers</div>
-            <div class="card-sub">Top 5 flagged in coral (GTLB, SNOW, ZS, FROG, S); note ZS (-3.50% OpM vs. +45.73% FCFM) &amp; FROG (-1.03% vs. +37.11%)</div>
+            <div class="card-sub">Top 5 flagged in coral ({', '.join(r['ticker'] for r in top10_sbc[:5])}); note ZS ({fmt_pct(zs['_opm'], True)} OpM vs. {fmt_pct(zs['_fcfm'], True)} FCFM) &amp; FROG ({fmt_pct(frog['_opm'], True)} vs. {fmt_pct(frog['_fcfm'], True)})</div>
           </div>
         </div>
         <div style="flex:1; overflow:hidden;">
@@ -1318,7 +1341,7 @@ def main():
     macro_rows = load_csv("fact_macro_monthly.csv")
     build_page1(sc_rows)
     build_page2(sc_rows, macro_rows)
-    build_page3(sc_rows)
+    build_page3(sc_rows, load_csv("fact_financials_quarterly.csv"))
     print("All 3 report previews rendered successfully.")
 
 

@@ -40,7 +40,7 @@ Grouping all scored peer-quarters by quarterly average 10-Year Treasury yield (`
 
 **Takeaways:**
 1. **Growth-to-margin rotation:** Moving from ZIRP (1.38% median 10Y) to Higher-for-Longer (4.26% median 10Y), median YoY revenue growth compressed by **-13.00 percentage points** (30.36% -> 17.36%), while median GAAP operating margin improved by **+8.89 pp** (-1.65% -> +7.24%) and median FCF margin expanded by **+6.10 pp** (17.31% -> 23.41%).
-2. **Hiring cycle synchronization:** BLS Software Publishers employment (`CES5051320001`) expanded at **+11.84% YoY** during ZIRP and peaked at **+15.09% YoY** during early hiking, before decelerating sharply to **+1.10% YoY** in the Higher-for-Longer regime — directly explaining how peers expanded operating margins despite slower top-line growth.
+2. **Hiring cycle synchronization:** BLS Software Publishers employment (`CES5051320001`) expanded at **+11.84% YoY** during ZIRP and reached a **+15.09% YoY** median during early hiking, before decelerating sharply to **+1.10% YoY** in the Higher-for-Longer regime — directly explaining how peers expanded operating margins despite slower top-line growth.
 
 ---
 
@@ -50,17 +50,17 @@ Comparing GAAP operating margin against ex-SBC operating margin (`operating_marg
 
 | Peer Tier | TTM Company-Quarters | Median GAAP Op Margin | Median SBC % Rev | Median Ex-SBC Op Margin | Median FCF Margin |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **Cloud & Security** | 28 | -1.96% | **21.42%** | +20.84% | 27.52% |
+| **Cloud & Security** | 28 | -1.97% | **21.42%** | +20.85% | 27.53% |
 | **DevOps & Data Infra** | 32 | +0.09% | **19.60%** | +18.95% | 22.55% |
-| **Large-Cap SaaS** | 40 | +15.72% | **12.12%** | +29.46% | 25.91% |
+| **Large-Cap SaaS** | 40 | +15.73% | **12.12%** | +29.46% | 25.91% |
 | **Vertical & Mid-Cap SaaS** | 56 | +10.18% | **12.09%** | +26.12% | 26.68% |
-| **Hyperscale & Platform** | 40 | +28.84% | **8.88%** | +37.17% | 30.98% |
+| **Hyperscale & Platform** | 40 | +28.84% | **8.89%** | +37.18% | 30.99% |
 
 **Highest SBC Intensity Peers in `2026Q3`:**
 - **GTLB** (26.29% SBC; -14.00% GAAP op margin vs. +12.29% ex-SBC, 21.60% FCF margin)
 - **SNOW** (25.31% SBC; -12.94% GAAP op margin vs. +12.37% ex-SBC, 9.55% FCF margin)
 - **ZS** (24.55% SBC; -3.50% GAAP op margin vs. +21.05% ex-SBC, 45.73% FCF margin)
-- **FROG** (23.33% SBC; -1.03% GAAP op margin vs. +22.30% ex-SBC, 37.11% FCF margin)
+- **FROG** (23.33% SBC; -1.03% GAAP op margin vs. +22.29% ex-SBC, 37.11% FCF margin)
 - **S** (22.68% SBC; -13.11% GAAP op margin vs. +9.57% ex-SBC, 10.48% FCF margin)
 
 **Operational Recommendation:** Investors and FP&A teams benchmarking Cloud & Security or DevOps & Data Infra peers should evaluate **both** Rule of 40 (GAAP Operating Income) and Rule of 40 (FCF) side by side — relying on FCF margin alone masks a ~20% revenue equity-dilution transfer in those two tiers.

@@ -23,7 +23,7 @@ All three previews are rendered directly from the verified Gold star-schema extr
 ![Rate-Regime Efficiency Shift](docs/images/02-rate-regime-macro-shift.png)
 
 ### 3. SBC Drag & Margin Quality Audit (TTM `2025Q4`–`2026Q3`)
-*Equity-dilution bridge across all five peer tiers contrasting GAAP Operating Margin against SBC % of revenue, Ex-SBC Operating Margin, and FCF Margin — highlighting Cloud & Security (`21.42%` SBC) vs. Hyperscale & Platform (`8.88%` SBC), highest-SBC outliers (`GTLB`, `SNOW`, `ZS`, `FROG`, `S`), and the verified dbt/pytest governance gate.*
+*Equity-dilution bridge across all five peer tiers contrasting GAAP Operating Margin against SBC % of revenue, Ex-SBC Operating Margin, and FCF Margin — highlighting Cloud & Security (`21.42%` SBC) vs. Hyperscale & Platform (`8.89%` SBC), highest-SBC outliers (`GTLB`, `SNOW`, `ZS`, `FROG`, `S`), and the verified dbt/pytest governance gate.*
 
 ![SBC Drag & Margin Quality Audit](docs/images/03-sbc-margin-quality-audit.png)
 
@@ -52,7 +52,7 @@ flowchart LR
 
     subgraph Gold["Gold BI & Power BI PBIP"]
         OUT["data/gold/*.csv & *.parquet"]
-        PBI["powerbi/SaaSBenchmark.pbip<br/>TMDL Star Schema + 28 Explicit DAX Measures"]
+        PBI["powerbi/SaaSBenchmark.pbip<br/>TMDL Star Schema + 70 Explicit DAX Measures"]
     end
 
     SEC & FRED & BLS --> ING --> RAW --> STG --> INT --> MART --> OUT --> PBI
@@ -71,14 +71,15 @@ Located in `powerbi/SaaSBenchmark.pbip` with source-controlled TMDL definitions 
   - `dim_fiscal_period[calendar_quarter_key]` (sorted chronologically by `quarter_start_date`) → `fact_financials_quarterly[calendar_quarter_key]` & `mart_saas_efficiency_scorecard[calendar_quarter_key]`
   - `dim_macro_month[month_key]` (marked `dataCategory: Time`, sorted by `month_date`) → `fact_macro_monthly[month_key]`
 - **Zero Implicit Measures**: Every numeric fact and mart column explicitly sets `summarizeBy: none`.
-- **28 Explicit DAX Measures across 5 Display Folders** (`_Measures.tmdl` & `powerbi/Measures.dax`):
+- **70 Explicit DAX Measures**: 28 analytical across 5 Display Folders, plus 42 Report Support (`_Measures.tmdl` & `powerbi/Measures.dax`):
   - `Rule of 40` (5): Rule of 40 (OpInc), Rule of 40 (FCF), FCF vs OpInc Spread (pp), Peers Passing Rule of 40 (OpInc), Rule of 40 Pass Rate % (OpInc)
   - `Growth & Profitability` (6): Total Revenue ($M), YoY Revenue Growth %, Gross Margin %, GAAP Operating Margin %, FCF Margin %, R&D % of Revenue
   - `SBC & Margin Quality` (5): SBC % of Revenue, Ex-SBC Operating Margin %, SBC Margin Drag (pp), TTM Median GAAP Op Margin %, TTM Median Ex-SBC Op Margin %
   - `Peer Benchmarking` (6): Peer Median Rule of 40 (OpInc & FCF), Peer Median YoY Growth %, Peer Median GAAP Op Margin %, Peer Median FCF Margin %, Peer Rank (Rule of 40)
   - `Macro & Rate Regimes` (6): FRED 10Y Treasury Yield %, BLS Software Emp YoY %, ZIRP Median YoY Growth %, Higher-for-Longer Median YoY Growth %, Rate-Regime Growth Delta (pp), Rate-Regime GAAP OpM Delta (pp)
-- **Report Support measures** (16 more, in their own `Report Support` folder): KPI values, subtitles, and formatting used by the report pages.
-- **PBIR Enhanced Report Format**: three pages in `SaaSBenchmark.Report/definition/`. `powerbi/scripts/validate_pbir.py` checks every file against its declared Microsoft JSON schema (needs `jsonschema`); `powerbi/scripts/check_bindings.py` checks every field reference against the TMDL model.
+- **Report Support measures** (42, in their own `Report Support` folder): KPI values, pills, supporting lines, SVG table bars, and conditional formatting used by the report pages.
+- **PBIR Enhanced Report Format**: three pages in `SaaSBenchmark.Report/definition/`. `powerbi/scripts/validate_pbir.py` checks every file against its declared Microsoft JSON schema (needs `jsonschema`); it also runs `check_tmdl.py`, which catches unescaped quotes in TMDL properties. `powerbi/scripts/check_bindings.py` checks every field reference, layer and image against the TMDL model.
+- **Reproducible Page Layout**: `powerbi/scripts/build_report_pages.py` writes every visual on the three pages from one set of grid constants, and `build_plot_background.py` draws the Rule of 40 zone behind the page 1 scatter. Change the layout there rather than in the generated `visual.json` files.
 
 ## Verified Live Run Metrics (Dec 22, 2026)
 
@@ -99,7 +100,7 @@ Located in `powerbi/SaaSBenchmark.pbip` with source-controlled TMDL definitions 
 - `src/saas_benchmark/ingest.py`: Idempotent Bronze fetcher (SEC rate-limited `<= 6.7 req/sec`, retry/backoff, SHA-256 manifest, DuckDB `raw.*` load).
 - `src/saas_benchmark/export_gold.py`: Exports all 6 Kimball mart tables to `data/gold/*.csv` and `data/gold/*.parquet`.
 - `dbt_project/`: Full `dbt Core` project (`staging`, `intermediate`, `snapshots`, `marts`, `tests`).
-- `powerbi/`: Power BI `PBIP` + TMDL semantic model (`SaaSBenchmark.pbip`, `SaaSBenchmark.SemanticModel/`, `SaaSBenchmark.Report/`), `Measures.dax`, `theme-saas-benchmark-architectural.json`, and `scripts/render_previews.py`.
+- `powerbi/`: Power BI `PBIP` + TMDL semantic model (`SaaSBenchmark.pbip`, `SaaSBenchmark.SemanticModel/`, `SaaSBenchmark.Report/`), `Measures.dax`, `theme-saas-benchmark-architectural.json`, and `scripts/` (page generator, preview renderer, validators).
 - `docs/images/`: Publication-grade `1920x1080` report previews rendered directly from `data/gold/*.csv`.
 - `tests/test_pipeline.py`: Automated unit and warehouse integration test suite.
 - `.github/workflows/weekly-refresh.yml`: Weekly CI refresh and verification workflow.
