@@ -3,6 +3,7 @@
 
 Schemas and everything they $ref are downloaded once from developer.microsoft.com
 and cached. Requires: jsonschema>=4.18 (which brings in `referencing`).
+Also runs check_tmdl.py on the semantic model; a quoting problem fails with file:line.
 
     python powerbi/scripts/validate_pbir.py [--report DIR] [--schema-cache DIR]
 """
@@ -17,6 +18,8 @@ from pathlib import Path
 from jsonschema.validators import validator_for
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT7
+
+import check_tmdl
 
 SCHEMA_HOST = "https://developer.microsoft.com/json-schemas/"
 DEFAULT_REPORT = Path(__file__).resolve().parents[1] / "SaaSBenchmark.Report"
@@ -77,7 +80,8 @@ def main() -> int:
             print(f"      {msg}")
 
     print(f"\n{len(files) - failed}/{len(files)} files valid")
-    return 1 if failed else 0
+    tmdl_failed = check_tmdl.main([])
+    return 1 if failed or tmdl_failed else 0
 
 
 if __name__ == "__main__":

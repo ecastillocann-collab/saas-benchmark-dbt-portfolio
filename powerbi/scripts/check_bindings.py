@@ -2,8 +2,14 @@
 """Check that the PBIR report only uses fields that exist in the TMDL model.
 
 Covers field references (projections, sorts, filters, formatting expressions),
-queryRefs, formatting selectors, names, page bounds, overlaps, leftover legacy
-report.json, and that _Measures.tmdl and Measures.dax agree. Standard library only.
+queryRefs, formatting selectors, names, page bounds, overlaps, registered images, leftover
+legacy report.json, DAX references in measures and calculated columns, and that _Measures.tmdl
+and Measures.dax agree. Standard library only.
+
+Overlaps: visuals that carry data or text must not collide. The only layering accepted is a
+filled shape that fully contains what sits on it, a pair of scatter charts at exactly the same
+position, and an unfilled text shape that lies fully inside a scatter chart. Shapes without
+text are decoration. Every z value on a page must be unique.
 
     python powerbi/scripts/check_bindings.py
 """
@@ -21,10 +27,11 @@ errors: list[str] = []
 
 
 def parse_model():
-    """Return ({table: {"Column": names, "Measure": names}}, {measure: expression}, lineage tags)."""
-    model, dax, tags = {}, {}, []
+    """Return ({table: {"Column", "Measure": names}}, {measure: DAX}, {(table, calc column): DAX}, lineage tags)."""
+    model, dax, calc, tags = {}, {}, {}, []
     for path in sorted(TABLES.glob("*.tmdl")):
         table = current = None
+        target = dax
         for line in path.read_text(encoding="utf-8").splitlines():
             if m := re.match(r"table (?:'(.+)'|(\S+))$", line):
                 table = m[1] or m[2]
@@ -32,23 +39,24 @@ def parse_model():
             elif m := re.match(r"\t(column|measure) (?:'((?:[^']|'')+)'|([^\s=]+))\s*(?:=\s*(.*))?$", line):
                 name = (m[2] or m[3]).replace("''", "'")
                 model[table][m[1].capitalize()].append(name)
-                current = name if m[1] == "measure" else None
-                if current:
-                    dax[name] = m[4] or ""
+                current = None
+                if m[1] == "measure" or m[4] is not None:
+                    target, current = (dax, name) if m[1] == "measure" else (calc, (table, name))
+                    target[current] = m[4] or ""
             elif re.match(r"\t\S", line):
                 current = None
             elif current and line.startswith("\t\t\t"):
-                dax[current] += "\n" + line
+                target[current] += "\n" + line
             if m := re.match(r"\s*lineageTag: (\S+)", line):
                 tags.append(m[1])
-    return model, dax, tags
+    return model, dax, calc, tags
 
 
 def squash(expr: str) -> str:
     return re.sub(r"\s+", "", expr)
 
 
-def check_model(model, dax, tags):
+def check_model(model, dax, calc, tags):
     for kind, items in (("lineageTag", tags), ("measure", [n for t in model.values() for n in t["Measure"]])):
         errors.extend(f"model: duplicate {kind} {k}" for k, n in Counter(items).items() if n > 1)
 
@@ -59,11 +67,12 @@ def check_model(model, dax, tags):
         if squash(dax.get(name, "")) != squash(exported.get(name, "")):
             errors.append(f"model: '{name}' differs between _Measures.tmdl and Measures.dax")
 
-    for name, expr in dax.items():
+    for name, expr in (dax | calc).items():
+        local = set(re.findall(r'"(@\w+)"', expr))  # columns the expression adds itself, e.g. "@sbc"
         code = re.sub(r'"[^"]*"', '""', expr)  # ignore string literals
         for table, field in re.findall(r"(\w+)?\[([^\]]+)\]", code):
             found = field in model.get(table, {}).get("Column", []) if table else field in dax
-            if not found:
+            if not found and (table or field not in local):
                 errors.append(f"model: '{name}' references unknown {table}[{field}]")
 
 
@@ -127,9 +136,59 @@ def check_visual(path, page, model):
     return doc, where, check_refs(doc, model, where)
 
 
+def shown(visual, kind):
+    """The title, subTitle or background of a container if it is switched on, else None."""
+    entries = visual.get("visualContainerObjects", {}).get(kind, [])
+    literal = entries[0]["properties"].get("show", {}).get("expr", {}).get("Literal", {}) if entries else {}
+    return entries[0]["properties"] if literal.get("Value") == "true" else None
+
+
+def check_layers(visuals):
+    """visuals: [(document, label)] of one page."""
+    for z, n in Counter(d["position"]["z"] for d, _ in visuals).items():
+        if n > 1:
+            errors.append(f"{visuals[0][1].split(' / ')[0]}: {n} visuals share z {z}")
+    order = sorted(visuals, key=lambda v: v[0]["position"]["z"])
+    order = [(d, w) for d, w in order if d["visual"]["visualType"] != "shape"
+             or shown(d["visual"], "title") or shown(d["visual"], "subTitle") or shown(d["visual"], "background")]
+    for i, (low, where_low) in enumerate(order):
+        a, va = low["position"], low["visual"]
+        panel = va["visualType"] == "shape" and shown(va, "background")
+        text = shown(va, "title")
+        for high, where_high in order[i + 1:]:
+            b, vb = high["position"], high["visual"]
+            if (a["x"] >= b["x"] + b["width"] or b["x"] >= a["x"] + a["width"]
+                    or a["y"] >= b["y"] + b["height"] or b["y"] >= a["y"] + a["height"]):
+                continue
+            inside = (a["x"] <= b["x"] and b["x"] + b["width"] <= a["x"] + a["width"]
+                      and a["y"] <= b["y"] and b["y"] + b["height"] <= a["y"] + a["height"])
+            if panel and not text:  # an empty panel: fine below its content, or below another panel
+                if inside or vb["visualType"] == "shape" and shown(vb, "background"):
+                    continue
+            if panel and text and inside:  # a panel with its own title: content starts below the title
+                if b["y"] >= a["y"] + 24:
+                    continue
+            if va["visualType"] == vb["visualType"] == "scatterChart" and all(a[k] == b[k] for k in ("x", "y", "width", "height")):
+                continue
+            if (va["visualType"] == "scatterChart" and vb["visualType"] == "shape" and inside
+                    and not shown(vb, "background")):
+                continue
+            errors.append(f"overlap: {where_low} and {where_high}")
+
+
+def images(node):
+    if isinstance(node, dict):
+        if "ResourcePackageItem" in node:
+            yield node["ResourcePackageItem"]["ItemName"]
+        node = list(node.values())
+    if isinstance(node, list):
+        for value in node:
+            yield from images(value)
+
+
 def main() -> int:
-    model, dax, tags = parse_model()
-    check_model(model, dax, tags)
+    model, dax, calc, tags = parse_model()
+    check_model(model, dax, calc, tags)
     print(f"Model: {len(model)} tables, {sum(len(t['Column']) for t in model.values())} columns, {len(dax)} measures")
 
     if (REPORT / "report.json").exists():
@@ -143,6 +202,13 @@ def main() -> int:
     if meta["activePageName"] not in folders:
         errors.append("pages.json activePageName is not a page")
 
+    report = json.loads((REPORT / "definition" / "report.json").read_text(encoding="utf-8"))
+    registered = {i["name"]: i["path"] for p in report["resourcePackages"]
+                  if p["name"] == "RegisteredResources" for i in p["items"]}
+    for item in registered.values():
+        if not (REPORT / "StaticResources" / "RegisteredResources" / item).exists():
+            errors.append(f"report.json registers {item}, which does not exist")
+
     names, filters, total = [], [], 0
     for name in [n for n in meta["pageOrder"] if n in folders]:
         page = json.loads((pages_dir / name / "page.json").read_text(encoding="utf-8"))
@@ -152,14 +218,10 @@ def main() -> int:
         visuals = [check_visual(p, page, model) for p in sorted((pages_dir / name).glob("visuals/*/visual.json"))]
         if not visuals:
             errors.append(f"{page['displayName']}: page has no visuals")
-        for i, (a, where_a, n) in enumerate(visuals):
-            nrefs += n
-            pa = a["position"]
-            for b, where_b, _ in visuals[i + 1:]:
-                pb = b["position"]
-                if (pa["x"] < pb["x"] + pb["width"] and pb["x"] < pa["x"] + pa["width"]
-                        and pa["y"] < pb["y"] + pb["height"] and pb["y"] < pa["y"] + pa["height"]):
-                    errors.append(f"overlap: {where_a} and {where_b}")
+        nrefs += sum(n for _, _, n in visuals)
+        check_layers([(v, where) for v, where, _ in visuals])
+        for v, where, _ in visuals:
+            errors.extend(f"{where}: image {i} is not registered in report.json" for i in images(v) if i not in registered)
         names += [name] + [v["name"] for v, _, _ in visuals]
         for owner in [page] + [v for v, _, _ in visuals]:
             filters += [f["name"] for f in owner.get("filterConfig", {}).get("filters", [])]

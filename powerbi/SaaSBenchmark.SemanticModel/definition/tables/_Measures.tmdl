@@ -300,15 +300,15 @@ table _Measures
 		displayFolder: Report Support
 		lineageTag: 30000000-0000-4000-8000-000000000035
 
-	/// KPI subtitle: FCF-basis peer median and its gap to the GAAP OpInc-basis median.
+	/// KPI supporting line: gap between the FCF-basis and GAAP OpInc-basis peer medians.
 	measure 'Median Rule of 40 Callout' =
 			VAR _Gap = ([Peer Median Rule of 40 (FCF)] - [Peer Median Rule of 40 (OpInc)]) * 100
 			RETURN
-			    "FCF basis " & FORMAT([Peer Median Rule of 40 (FCF)], "0.00%") & " · " & FORMAT(_Gap, "+0.00;-0.00;0.00") & " pp vs. GAAP OpInc"
+			    FORMAT(_Gap, "+0.00;-0.00;0.00") & " pp FCF vs. GAAP OpInc spread (SBC & CapEx wedge)"
 		displayFolder: Report Support
 		lineageTag: 30000000-0000-4000-8000-000000000036
 
-	/// KPI subtitle: peers clearing Rule of 40 on GAAP OpInc and FCF bases.
+	/// KPI supporting line: peers clearing Rule of 40 on the FCF basis, as a count and a share.
 	measure 'Pass Rate Callout' =
 			VAR _Scored =
 			    CALCULATE(
@@ -321,18 +321,18 @@ table _Measures
 			        mart_saas_efficiency_scorecard[rule_of_40_fcf] >= 40
 			    )
 			RETURN
-			    [Peers Passing Rule of 40 (OpInc)] & " / " & _Scored & " on OpInc · " & _Fcf & " / " & _Scored & " on FCF"
+			    _Fcf & " / " & _Scored & " (" & FORMAT(DIVIDE(_Fcf, _Scored), "0.0%") & ") clear 40% on Free Cash Flow basis"
 		displayFolder: Report Support
 		lineageTag: 30000000-0000-4000-8000-000000000037
 
-	/// KPI subtitle: rank, growth, GAAP operating margin and FCF margin for the single peer in context (mart basis).
+	/// KPI supporting line: growth, GAAP operating margin and FCF margin for the single peer in context (mart basis).
 	measure 'Peer Profile Callout' =
-			"Rank #" & [Peer Rank (Rule of 40)] & " · " & FORMAT([YoY Revenue Growth %], "0.00%") & " growth · "
-			    & FORMAT(DIVIDE(AVERAGE(mart_saas_efficiency_scorecard[operating_margin_pct]), 100), "0.00%") & " OpM · " & FORMAT(DIVIDE(AVERAGE(mart_saas_efficiency_scorecard[fcf_margin_pct]), 100), "0.00%") & " FCFM"
+			FORMAT([YoY Revenue Growth %], "0.00%") & " YoY growth · "
+			    & FORMAT(DIVIDE(AVERAGE(mart_saas_efficiency_scorecard[operating_margin_pct]), 100), "0.00%") & " GAAP OpM · " & FORMAT(DIVIDE(AVERAGE(mart_saas_efficiency_scorecard[fcf_margin_pct]), 100), "0.00%") & " FCFM"
 		displayFolder: Report Support
 		lineageTag: 30000000-0000-4000-8000-000000000038
 
-	/// KPI subtitle: median GAAP vs. ex-SBC operating margin and FCF margin for the tier or peer in context.
+	/// KPI supporting line: median GAAP vs. ex-SBC operating margin and FCF margin for the tier or peer in context.
 	measure 'Margin Wedge Callout' =
 			VAR _ExSbc =
 			    DIVIDE(
@@ -344,8 +344,8 @@ table _Measures
 			        100
 			    )
 			RETURN
-			    FORMAT([Peer Median GAAP Op Margin %], "+0.00%;-0.00%;0.00%") & " GAAP OpM · " & FORMAT(_ExSbc, "+0.00%;-0.00%;0.00%") & " ex-SBC · "
-			        & FORMAT([Peer Median FCF Margin %], "+0.00%;-0.00%;0.00%") & " FCFM"
+			    FORMAT([Peer Median GAAP Op Margin %], "+0.00%;-0.00%;0.00%") & " GAAP OpM vs. " & FORMAT(_ExSbc, "+0.00%;-0.00%;0.00%") & " Ex-SBC ("
+			        & FORMAT([Peer Median FCF Margin %], "+0.00%;-0.00%;0.00%") & " FCFM)"
 		displayFolder: Report Support
 		lineageTag: 30000000-0000-4000-8000-000000000039
 
@@ -400,16 +400,8 @@ table _Measures
 		displayFolder: Report Support
 		lineageTag: 30000000-0000-4000-8000-000000000042
 
-	/// KPI subtitle: median software employment growth in the ZIRP and Hiking / Transition regimes (all scored peer-quarters, as in docs/decision.md).
+	/// KPI supporting line: median software employment growth in the Hiking / Transition regime (all scored peer-quarters, as in docs/decision.md).
 	measure 'Software Emp Callout' =
-			VAR _Zirp =
-			    CALCULATE(
-			        DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[software_emp_yoy_pct]), 100),
-			        dim_fiscal_period[rate_regime] = "ZIRP (<2.0%)",
-			        dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
-			        KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
-			        REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
-			    )
 			VAR _Hiking =
 			    CALCULATE(
 			        DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[software_emp_yoy_pct]), 100),
@@ -419,7 +411,8 @@ table _Measures
 			        REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
 			    )
 			RETURN
-			    "ZIRP " & FORMAT(_Zirp, "+0.00%;-0.00%;0.00%") & " · Hiking / Transition " & FORMAT(_Hiking, "+0.00%;-0.00%;0.00%")
+			    "Transition-regime median was " & FORMAT(_Hiking, "+0.00%;-0.00%;0.00%")
+			        & IF([Higher-for-Longer Median Software Emp YoY %] < _Hiking, ", before the hiring reset")
 		displayFolder: Report Support
 		lineageTag: 30000000-0000-4000-8000-000000000043
 
@@ -433,6 +426,266 @@ table _Measures
 			)
 		displayFolder: Report Support
 		lineageTag: 30000000-0000-4000-8000-000000000044
+
+	/// KPI supporting line: profile of the peer ranked #1. The rank filter is inside the measure because a shape title has no visual-level filter.
+	measure 'Top Leader Callout' =
+			CALCULATE([Peer Profile Callout], mart_saas_efficiency_scorecard[peer_rank_rule_of_40] = 1)
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000045
+
+	/// KPI supporting line: Shopify growth, GAAP operating margin and SBC intensity (mart basis).
+	measure 'SHOP Benchmark Callout' =
+			CALCULATE(
+			    FORMAT([YoY Revenue Growth %], "0.00%") & " YoY growth · "
+			        & FORMAT(DIVIDE(AVERAGE(mart_saas_efficiency_scorecard[operating_margin_pct]), 100), "0.00%") & " OpM · "
+			        & FORMAT(DIVIDE(AVERAGE(mart_saas_efficiency_scorecard[sbc_pct_of_rev]), 100), "0.00%") & " SBC intensity",
+			    dim_company[ticker] = "SHOP"
+			)
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000046
+
+	/// KPI supporting line: Cloud & Security margin wedge for the quarters in context.
+	measure 'Cloud & Security Callout' =
+			CALCULATE([Margin Wedge Callout], dim_company[peer_tier] = "Cloud & Security")
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000047
+
+	/// KPI supporting line: Hyperscale & Platform margin wedge for the quarters in context.
+	measure 'Hyperscale & Platform Callout' =
+			CALCULATE([Margin Wedge Callout], dim_company[peer_tier] = "Hyperscale & Platform")
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000048
+
+	/// KPI supporting line: margin wedge of the peer with the highest SBC share of revenue in 2026Q3.
+	measure 'Peak SBC Callout' =
+			VAR _Top =
+			    CALCULATETABLE(
+			        TOPN(1, VALUES(dim_company[ticker]), [SBC % of Revenue], DESC),
+			        dim_fiscal_period[calendar_quarter_key] = "2026Q3"
+			    )
+			RETURN
+			    CALCULATE([Margin Wedge Callout], _Top, dim_fiscal_period[calendar_quarter_key] = "2026Q3")
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000049
+
+	/// KPI pill: peer median Rule of 40 on the FCF basis.
+	measure 'Pill Median FCF Basis' =
+			"FCF " & FORMAT([Peer Median Rule of 40 (FCF)], "0.00%")
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000050
+
+	/// KPI pill: peers passing Rule of 40 (GAAP OpInc) out of scored peers.
+	measure 'Pill Pass Count' =
+			[Peers Passing Rule of 40 (OpInc)] & " / "
+			    & CALCULATE(DISTINCTCOUNT(mart_saas_efficiency_scorecard[company_sk]), NOT ISBLANK(mart_saas_efficiency_scorecard[rule_of_40_op_inc])) & " OpInc"
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000051
+
+	/// KPI pill: ticker and Rule of 40 (OpInc) of the peer ranked #2.
+	measure 'Pill Rule of 40 Runner-Up' =
+			CALCULATE(
+			    "#2 " & SELECTEDVALUE(mart_saas_efficiency_scorecard[ticker], "tie") & " " & FORMAT([Rule of 40 (OpInc)], "0.00%"),
+			    mart_saas_efficiency_scorecard[peer_rank_rule_of_40] = 2
+			)
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000052
+
+	/// KPI pill: rank of the peer in context out of all scored peers in the quarter.
+	measure 'Pill Peer Rank' =
+			VAR _Scored =
+			    CALCULATE(
+			        DISTINCTCOUNT(mart_saas_efficiency_scorecard[company_sk]),
+			        NOT ISBLANK(mart_saas_efficiency_scorecard[rule_of_40_op_inc]),
+			        REMOVEFILTERS(dim_company)
+			    )
+			RETURN
+			    "Rank #" & [Peer Rank (Rule of 40)] & " / " & _Scored
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000053
+
+	/// KPI pill: direction of the regime shift in median growth.
+	measure 'Pill Growth Shift' =
+			SWITCH(TRUE(), [Rate-Regime Growth Delta (pp)] < 0, "Compression", [Rate-Regime Growth Delta (pp)] > 0, "Acceleration", "Unchanged")
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000054
+
+	/// KPI pill: direction of the regime shift in median GAAP operating margin.
+	measure 'Pill OpM Shift' =
+			SWITCH(TRUE(), [Rate-Regime GAAP OpM Delta (pp)] > 0, "Expansion", [Rate-Regime GAAP OpM Delta (pp)] < 0, "Contraction", "Unchanged")
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000055
+
+	/// KPI pill: direction of the regime shift in median FCF margin.
+	measure 'Pill FCFM Shift' =
+			SWITCH(TRUE(), [Rate-Regime FCF Margin Delta (pp)] > 0, "Cash Discipline", [Rate-Regime FCF Margin Delta (pp)] < 0, "Cash Erosion", "Unchanged")
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000056
+
+	/// KPI pill: ZIRP median software employment growth and the direction since.
+	measure 'Pill Software Emp' =
+			VAR _Zirp =
+			    CALCULATE(
+			        DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[software_emp_yoy_pct]), 100),
+			        dim_fiscal_period[rate_regime] = "ZIRP (<2.0%)",
+			        dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+			        KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
+			        REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
+			    )
+			RETURN
+			    IF([Higher-for-Longer Median Software Emp YoY %] < _Zirp, "Down from ", "Up from ") & FORMAT(_Zirp, "+0.00%;-0.00%;0.00%")
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000057
+
+	/// KPI pill: where the tier in context sits among all peer tiers by TTM median SBC % of revenue.
+	measure 'Pill SBC Tier Position' =
+			VAR _Tiers = ADDCOLUMNS(ALL(dim_company[peer_tier]), "@sbc", [TTM Median SBC % of Revenue])
+			VAR _This = [TTM Median SBC % of Revenue]
+			VAR _Rank = COUNTROWS(FILTER(_Tiers, [@sbc] > _This)) + 1
+			RETURN
+			    SWITCH(
+			        _Rank,
+			        1, "Highest Tier",
+			        COUNTROWS(_Tiers), "Lowest Dilution",
+			        "#" & _Rank & " of " & COUNTROWS(_Tiers) & " Tiers"
+			    )
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000058
+
+	/// KPI pill: ticker and SBC % of revenue of the peer ranked #2 by SBC intensity in 2026Q3.
+	measure 'Pill SBC Runner-Up' =
+			VAR _Peers =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(VALUES(dim_company[ticker]), "@sbc", [SBC % of Revenue]),
+			        dim_fiscal_period[calendar_quarter_key] = "2026Q3"
+			    )
+			VAR _Second = TOPN(1, TOPN(2, _Peers, [@sbc], DESC), [@sbc], ASC)
+			RETURN
+			    "#2 " & MAXX(_Second, dim_company[ticker]) & " " & FORMAT(MAXX(_Second, [@sbc]), "0.00%")
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000059
+
+	/// Scatter annotation: how many scored peers sit in the Rule of 40 zone.
+	measure 'Rule of 40 Zone Label' =
+			"RULE OF 40 ZONE (≥ 40%) · " & [Peers Passing Rule of 40 (OpInc)] & " OF "
+			    & CALCULATE(DISTINCTCOUNT(mart_saas_efficiency_scorecard[company_sk]), NOT ISBLANK(mart_saas_efficiency_scorecard[rule_of_40_op_inc])) & " PEERS"
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000060
+
+	/// Halo color behind the called-out scatter points: tier color, with coral for ORCL and amber for SHOP.
+	measure 'Scatter Halo Color' =
+			SWITCH(
+			    SELECTEDVALUE(dim_company[ticker]),
+			    "ORCL", "#DC2626",
+			    "SHOP", "#D97706",
+			    SWITCH(
+			        SELECTEDVALUE(dim_company[peer_tier]),
+			        "Hyperscale & Platform", "#0B192C",
+			        "Large-Cap SaaS", "#1D4ED8",
+			        "Cloud & Security", "#0D9488",
+			        "DevOps & Data Infra", "#D97706",
+			        "#64748B"
+			    )
+			)
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000061
+
+	/// Scatter footer: cross-sectional peer medians for the two axes.
+	measure 'Scatter Footer Medians' =
+			"Med Growth: " & FORMAT([Peer Median YoY Growth %], "0.00%") & " · Med OpM: " & FORMAT([Peer Median GAAP Op Margin %], "0.00%")
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000062
+
+	/// Leaderboard subtitle: SBC ceiling across the 13 highest ranked peers, rounded up to a whole percent.
+	measure 'Leaderboard Subtitle' =
+			VAR _MaxSbc =
+			    CALCULATE(
+			        MAX(mart_saas_efficiency_scorecard[sbc_pct_of_rev]),
+			        mart_saas_efficiency_scorecard[peer_rank_rule_of_40] >= 1 && mart_saas_efficiency_scorecard[peer_rank_rule_of_40] <= 13
+			    )
+			RETURN
+			    "All 13 leaders keep SBC at or below " & ROUNDUP(_MaxSbc, 0) & "% of revenue; SHOP and negative-FCF passers are highlighted"
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000063
+
+	/// Leaderboard footer: what the amber and coral row tints mean, with the figures behind them.
+	measure 'Leaderboard Footnote' =
+			VAR _ShopRank = CALCULATE([Peer Rank (Rule of 40)], dim_company[ticker] = "SHOP")
+			VAR _Coral = FILTER(VALUES(dim_company[ticker]), [Rule of 40 (OpInc)] >= 0.4 && [FCF Margin %] < 0)
+			RETURN
+			    "Amber = Canadian benchmark (SHOP #" & _ShopRank & ") · Coral = passes with negative FCF ("
+			        & CONCATENATEX(_Coral, dim_company[ticker] & " " & FORMAT([FCF Margin %], "0.00%") & " FCFM", ", ") & ")"
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000064
+
+	/// Leaderboard bar (track and fill, no number) scaled to the highest visible Rule of 40 (OpInc).
+	measure 'Rule of 40 Bar (SVG)' =
+			VAR _Value = [Rule of 40 (OpInc)]
+			VAR _Max = MAXX(ALLSELECTED(dim_company), [Rule of 40 (OpInc)])
+			VAR _Width = ROUND(92 * DIVIDE(MAX(_Value, 0), _Max), 0)
+			RETURN
+			    IF(
+			        NOT ISBLANK(_Value),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='36' viewBox='0 0 120 36'>"
+			            & "<rect x='24' y='15' width='92' height='6' rx='3' fill='%23E2E8F0'/>"
+			            & "<rect x='24' y='15' width='" & _Width & "' height='6' rx='3' fill='%230D9488'/></svg>"
+			    )
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000065
+		dataCategory: ImageUrl
+
+	/// SBC table bar (track and fill, no number) scaled to the highest visible SBC % of revenue.
+	measure 'SBC Bar (SVG)' =
+			VAR _Value = [SBC % of Revenue]
+			VAR _Max = MAXX(ALLSELECTED(dim_company), [SBC % of Revenue])
+			VAR _Width = ROUND(92 * DIVIDE(MAX(_Value, 0), _Max), 0)
+			RETURN
+			    IF(
+			        NOT ISBLANK(_Value),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='36' viewBox='0 0 120 36'>"
+			            & "<rect x='24' y='15' width='92' height='6' rx='3' fill='%23E2E8F0'/>"
+			            & "<rect x='24' y='15' width='" & _Width & "' height='6' rx='3' fill='%23DC2626'/></svg>"
+			    )
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000066
+		dataCategory: ImageUrl
+
+	/// Rank by SBC % of revenue among the visible peers (1 = highest).
+	measure 'SBC Rank' =
+			VAR _This = [SBC % of Revenue]
+			RETURN
+			    IF(NOT ISBLANK(_This), COUNTROWS(FILTER(ALLSELECTED(dim_company), [SBC % of Revenue] > _This)) + 1)
+		formatString: "#"0
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000067
+
+	/// SBC table row color: coral tint for the five highest SBC peers.
+	measure 'SBC Row Highlight' =
+			IF([SBC Rank] <= 5, "#FEF2F2", "#FFFFFF")
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000068
+
+	/// SBC table subtitle: the five highest SBC peers in 2026Q3.
+	measure 'SBC Table Subtitle' =
+			VAR _Peers =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(VALUES(dim_company[ticker]), "@sbc", [SBC % of Revenue]),
+			        dim_fiscal_period[calendar_quarter_key] = "2026Q3"
+			    )
+			RETURN
+			    "Top 5 shaded coral (" & CONCATENATEX(TOPN(5, _Peers, [@sbc], DESC), dim_company[ticker], ", ", [@sbc], DESC) & "); negative margins in red"
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000069
+
+	/// Governance panel takeaway: the two tiers with heavy SBC and why both Rule of 40 bases are needed.
+	measure 'Operational Takeaway' =
+			VAR _Cloud = CALCULATE([TTM Median SBC % of Revenue], dim_company[peer_tier] = "Cloud & Security")
+			VAR _DevOps = CALCULATE([TTM Median SBC % of Revenue], dim_company[peer_tier] = "DevOps & Data Infra")
+			RETURN
+			    "Benchmark Cloud & Security (" & FORMAT(_Cloud, "0.00%") & " SBC) and DevOps & Data Infra (" & FORMAT(_DevOps, "0.00%")
+			        & " SBC) on both Rule of 40 (GAAP OpInc) and Rule of 40 (FCF). FCF margin alone masks equity dilution worth "
+			        & FORMAT(MIN(_Cloud, _DevOps), "0%") & " to " & FORMAT(MAX(_Cloud, _DevOps), "0%") & " of revenue in those two tiers."
+		displayFolder: Report Support
+		lineageTag: 30000000-0000-4000-8000-000000000070
 
 	column _Placeholder
 		dataType: int64

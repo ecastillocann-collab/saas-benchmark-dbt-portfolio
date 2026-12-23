@@ -86,6 +86,119 @@ table dim_company
 		summarizeBy: none
 		sourceColumn: is_current
 
+	/// Company name in proper case, for table cells and labels. Falls back to the SEC name for a ticker that is not listed.
+	column display_name =
+			SWITCH(
+			    dim_company[ticker],
+			    "MSFT", "Microsoft",
+			    "ORCL", "Oracle",
+			    "ADBE", "Adobe",
+			    "CRM", "Salesforce",
+			    "INTU", "Intuit",
+			    "NOW", "ServiceNow",
+			    "SNPS", "Synopsys",
+			    "CDNS", "Cadence Design Systems",
+			    "ADSK", "Autodesk",
+			    "PLTR", "Palantir Technologies",
+			    "WDAY", "Workday",
+			    "TEAM", "Atlassian",
+			    "SHOP", "Shopify",
+			    "HUBS", "HubSpot",
+			    "VEEV", "Veeva Systems",
+			    "TTD", "The Trade Desk",
+			    "APP", "AppLovin",
+			    "PTC", "PTC",
+			    "TYL", "Tyler Technologies",
+			    "MANH", "Manhattan Associates",
+			    "CRWD", "CrowdStrike",
+			    "PANW", "Palo Alto Networks",
+			    "FTNT", "Fortinet",
+			    "ZS", "Zscaler",
+			    "NET", "Cloudflare",
+			    "OKTA", "Okta",
+			    "S", "SentinelOne",
+			    "SNOW", "Snowflake",
+			    "DDOG", "Datadog",
+			    "MDB", "MongoDB",
+			    "GTLB", "GitLab",
+			    "ESTC", "Elastic",
+			    "FROG", "JFrog",
+			    "DOCN", "DigitalOcean",
+			    "IOT", "Samsara",
+			    "DOCU", "DocuSign",
+			    "TWLO", "Twilio",
+			    "BILL", "BILL Holdings",
+			    "PCOR", "Procore Technologies",
+			    "WK", "Workiva",
+			    "FIVN", "Five9",
+			    "BOX", "Box",
+			    "DBX", "Dropbox",
+			    "ZM", "Zoom",
+			    "GWRE", "Guidewire Software",
+			    "PAYC", "Paycom Software",
+			    "PCTY", "Paylocity",
+			    "U", "Unity Software",
+			    "PATH", "UiPath",
+			    dim_company[company_name]
+			)
+		lineageTag: 20000000-0000-4000-8000-000000010014
+		summarizeBy: none
+
+	/// Short peer tier label.
+	column tier_short =
+			SWITCH(
+			    dim_company[peer_tier],
+			    "Hyperscale & Platform", "Hyperscale",
+			    "Large-Cap SaaS", "Large-Cap SaaS",
+			    "Cloud & Security", "Cloud & Sec",
+			    "DevOps & Data Infra", "DevOps & Data",
+			    "Vertical & Mid-Cap SaaS", "Vertical SaaS",
+			    dim_company[peer_tier]
+			)
+		lineageTag: 20000000-0000-4000-8000-000000010015
+		summarizeBy: none
+
+	/// Label for called-out scatter points: ticker and 2026Q3 Rule of 40 (OpInc). Adds the rank for SHOP and the FCF margin for peers that pass with negative FCF.
+	column scatter_callout =
+			VAR _Quarter = FILTER(mart_saas_efficiency_scorecard, mart_saas_efficiency_scorecard[ticker] = dim_company[ticker] && mart_saas_efficiency_scorecard[calendar_quarter_key] = "2026Q3")
+			VAR _R40 = MAXX(_Quarter, mart_saas_efficiency_scorecard[rule_of_40_op_inc])
+			VAR _Fcfm = MAXX(_Quarter, mart_saas_efficiency_scorecard[fcf_margin_pct])
+			VAR _Rank = MAXX(_Quarter, mart_saas_efficiency_scorecard[peer_rank_rule_of_40])
+			RETURN
+			    dim_company[ticker] & IF(dim_company[ticker] = "SHOP", " (#" & _Rank & ")") & " · " & FORMAT(_R40 / 100, "0.0%")
+			        & IF(_R40 >= 40 && _Fcfm < 0, " (−" & FORMAT(ABS(_Fcfm) / 100, "0.0%") & " FCFM)")
+		lineageTag: 20000000-0000-4000-8000-000000010016
+		summarizeBy: none
+
+	/// Table cell image: bold ticker with the company name beneath.
+	column peer_cell_svg =
+			"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='36' viewBox='0 0 120 36'><g font-family='Segoe UI, sans-serif'>"
+			    & "<text x='1' y='14' font-size='12.5' font-weight='700' fill='%230B192C'>" & dim_company[ticker] & "</text>"
+			    & "<text x='1' y='29' font-size='10.5' fill='%2364748B'>" & SUBSTITUTE(dim_company[display_name], "&", "%26amp;") & "</text></g></svg>"
+		lineageTag: 20000000-0000-4000-8000-000000010017
+		summarizeBy: none
+		dataCategory: ImageUrl
+
+	/// Table cell image: short peer tier in a rounded tag.
+	column tier_pill_svg =
+			VAR _Width =
+			    SWITCH(
+			        dim_company[tier_short],
+			        "Hyperscale", 67,
+			        "Large-Cap SaaS", 89,
+			        "Cloud & Sec", 73,
+			        "DevOps & Data", 89,
+			        "Vertical SaaS", 76,
+			        116
+			    )
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='36' viewBox='0 0 120 36'><rect x='1' y='8' width='" & _Width & "' height='20' rx='4' fill='%23EEF2F7'/>"
+			        & "<text x='" & ROUND(1 + _Width / 2, 0) & "' y='21.7' text-anchor='middle' font-family='Segoe UI, sans-serif' font-size='10.5' font-weight='600' fill='%23475569'>"
+			        & SUBSTITUTE(dim_company[tier_short], "&", "%26amp;") & "</text></svg>"
+		lineageTag: 20000000-0000-4000-8000-000000010018
+		summarizeBy: none
+		dataCategory: ImageUrl
+
 	partition dim_company = m
 		mode: import
 		source =
