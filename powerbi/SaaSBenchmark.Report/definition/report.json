@@ -29,6 +29,11 @@
           "name": "SaaSBenchmarkArchitectural.json",
           "path": "SaaSBenchmarkArchitectural.json",
           "type": "CustomTheme"
+        },
+        {
+          "name": "RuleOf40Zone.png",
+          "path": "RuleOf40Zone.png",
+          "type": "Image"
         }
       ]
     }
