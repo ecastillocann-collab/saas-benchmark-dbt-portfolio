@@ -1221,7 +1221,7 @@ def build_page3(sc_rows):
         <div class="kpi-kicker">dbt &amp; Warehouse Quality Gate</div>
         <div class="kpi-row">
           <div class="kpi-val">58 / 58 PASS</div>
-          <span class="kpi-pill pill-teal">19/19 pytest</span>
+          <span class="kpi-pill pill-teal">21/21 pytest</span>
         </div>
         <div class="kpi-sub">14 models · 2 SCD2 snapshots · 42 dbt tests · 5/5 freshness</div>
       </div>
@@ -1251,7 +1251,7 @@ def build_page3(sc_rows):
               <div class="card-kicker">Warehouse Lineage &amp; Analytical Governance</div>
               <div class="card-title">Verified Data Contract &amp; FP&amp;A Benchmarking Recommendation</div>
             </div>
-            <span class="kpi-pill pill-teal">58/58 dbt build · 5/5 freshness · 19/19 pytest</span>
+            <span class="kpi-pill pill-teal">58/58 dbt build · 5/5 freshness · 21/21 pytest</span>
           </div>
           <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-bottom:12px;">
             <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:11px 14px;">

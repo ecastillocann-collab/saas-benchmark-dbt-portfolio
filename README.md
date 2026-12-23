@@ -8,7 +8,9 @@ Automated, zero-auth public-API analytics engineering warehouse built with **Pyt
 
 ## Power BI Report Previews
 
-All three report pages are rendered directly from the verified Gold star-schema extracts (`data/gold/*.csv`) using an architectural light-canvas design system (`#F7F8FA` / `#FFFFFF`, deep navy `#0B192C`, royal blue `#1D4ED8`, teal `#0D9488`, coral `#DC2626`, amber `#D97706`). Executive snapshot visuals default to **`2026Q3`** (the latest complete 49/49 peer quarter; `2026Q4` contains early filers such as `ORCL` only).
+These images are **rendered from Gold data via `render_previews.py` (not Power BI screenshots)**. The PBIP report pages in `powerbi/SaaSBenchmark.Report/definition` contain the real Power BI visuals bound to the semantic model; their layout and some figures can differ from the previews.
+
+All three previews are rendered directly from the verified Gold star-schema extracts (`data/gold/*.csv`) using an architectural light-canvas design system (`#F7F8FA` / `#FFFFFF`, deep navy `#0B192C`, royal blue `#1D4ED8`, teal `#0D9488`, coral `#DC2626`, amber `#D97706`). Executive snapshot visuals default to **`2026Q3`** (the latest complete 49/49 peer quarter; `2026Q4` contains early filers such as `ORCL` only).
 
 ### 1. Executive Rule of 40 Scorecard (`2026Q3`, 49 US-GAAP Peers)
 *Cross-sectional Growth vs. GAAP Operating Margin quadrant with `x + y = 40%` boundary, calling out `PLTR` (142.76%), `APP` (133.72%), `MSFT` (68.56%), `ORCL` (64.39% OpInc / `-27.89%` CapEx-driven FCFM divergence), `FTNT` (54.38%), and Canadian benchmark `SHOP` (#11 · 46.76%), paired with the Top-Quartile leaderboard.*
@@ -75,6 +77,8 @@ Located in `powerbi/SaaSBenchmark.pbip` with source-controlled TMDL definitions 
   - `SBC & Margin Quality` (5): SBC % of Revenue, Ex-SBC Operating Margin %, SBC Margin Drag (pp), TTM Median GAAP Op Margin %, TTM Median Ex-SBC Op Margin %
   - `Peer Benchmarking` (6): Peer Median Rule of 40 (OpInc & FCF), Peer Median YoY Growth %, Peer Median GAAP Op Margin %, Peer Median FCF Margin %, Peer Rank (Rule of 40)
   - `Macro & Rate Regimes` (6): FRED 10Y Treasury Yield %, BLS Software Emp YoY %, ZIRP Median YoY Growth %, Higher-for-Longer Median YoY Growth %, Rate-Regime Growth Delta (pp), Rate-Regime GAAP OpM Delta (pp)
+- **Report Support measures** (16 more, in their own `Report Support` folder): KPI values, subtitles, and formatting used by the report pages.
+- **PBIR Enhanced Report Format**: three pages in `SaaSBenchmark.Report/definition/`. `powerbi/scripts/validate_pbir.py` checks every file against its declared Microsoft JSON schema (needs `jsonschema`); `powerbi/scripts/check_bindings.py` checks every field reference against the TMDL model.
 
 ## Verified Live Run Metrics (Dec 22, 2026)
 

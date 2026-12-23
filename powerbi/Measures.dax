@@ -1,7 +1,7 @@
 // ============================================================================
 // Public Software & SaaS Margin & Efficiency Benchmark — Explicit DAX Measures
 // Semantic Model: SaaSBenchmark.SemanticModel (Kimball Star Schema, 49 Peers)
-// Total Measures: 28 across 5 Display Folders (Zero Implicit Measures)
+// Total Measures: 44 = 28 analytical across 5 Display Folders + 16 Report Support (Zero Implicit Measures)
 // ============================================================================
 
 // ----------------------------------------------------------------------------
@@ -142,43 +142,225 @@ DEFINE MEASURE _Measures['FRED 10Y Treasury Yield %'] =
 DEFINE MEASURE _Measures['BLS Software Emp YoY %'] =
     DIVIDE(AVERAGE(fact_macro_monthly[software_emp_yoy_pct]), 100)
 
-// Peer median YoY Revenue Growth % during ZIRP quarters (DGS10 < 2.0%, 2019Q1-2026Q3).
+// Peer median YoY Revenue Growth % during ZIRP quarters (DGS10 < 2.0%; all scored peer-quarters, as in docs/decision.md).
 DEFINE MEASURE _Measures['ZIRP Median YoY Growth %'] =
     CALCULATE(
         [Peer Median YoY Growth %],
         dim_fiscal_period[rate_regime] = "ZIRP (<2.0%)",
         dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
-        dim_fiscal_period[calendar_quarter_key] <= "2026Q3"
+        KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
+        REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
     )
 
-// Peer median YoY Revenue Growth % during Higher-for-Longer quarters (DGS10 >= 3.5%, 2019Q1-2026Q3).
+// Peer median YoY Revenue Growth % during Higher-for-Longer quarters (DGS10 >= 3.5%; all scored peer-quarters, as in docs/decision.md).
 DEFINE MEASURE _Measures['Higher-for-Longer Median YoY Growth %'] =
     CALCULATE(
         [Peer Median YoY Growth %],
         dim_fiscal_period[rate_regime] = "Higher-for-Longer (>=3.5%)",
         dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
-        dim_fiscal_period[calendar_quarter_key] <= "2026Q3"
+        KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
+        REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
     )
 
-// Compression in peer median YoY Revenue Growth (Higher-for-Longer minus ZIRP, percentage points; verified -13.00 pp).
+// Compression in peer median YoY Revenue Growth (Higher-for-Longer minus ZIRP, percentage points; all scored peer-quarters, as in docs/decision.md; difference of medians rounded to 0.01%; verified -13.00 pp).
 DEFINE MEASURE _Measures['Rate-Regime Growth Delta (pp)'] =
-    ([Higher-for-Longer Median YoY Growth %] - [ZIRP Median YoY Growth %]) * 100
+    (ROUND([Higher-for-Longer Median YoY Growth %], 4) - ROUND([ZIRP Median YoY Growth %], 4)) * 100
 
-// Expansion in peer median GAAP Operating Margin (Higher-for-Longer minus ZIRP, percentage points; verified +8.89 pp).
+// Expansion in peer median GAAP Operating Margin (Higher-for-Longer minus ZIRP, percentage points; all scored peer-quarters, as in docs/decision.md; difference of medians rounded to 0.01%; verified +8.89 pp).
 DEFINE MEASURE _Measures['Rate-Regime GAAP OpM Delta (pp)'] =
     VAR _Zirp =
         CALCULATE(
             [Peer Median GAAP Op Margin %],
             dim_fiscal_period[rate_regime] = "ZIRP (<2.0%)",
             dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
-            dim_fiscal_period[calendar_quarter_key] <= "2026Q3"
+            KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
+            REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
         )
     VAR _Hfl =
         CALCULATE(
             [Peer Median GAAP Op Margin %],
             dim_fiscal_period[rate_regime] = "Higher-for-Longer (>=3.5%)",
             dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
-            dim_fiscal_period[calendar_quarter_key] <= "2026Q3"
+            KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
+            REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
         )
     RETURN
-        (_Hfl - _Zirp) * 100
+        (ROUND(_Hfl, 4) - ROUND(_Zirp, 4)) * 100
+
+// ----------------------------------------------------------------------------
+// Display Folder: Report Support (report-page KPI values, subtitles, formatting)
+// ----------------------------------------------------------------------------
+
+// Quarter-average FRED DGS10 yield by calendar quarter. Reads dim_fiscal_period because fact_macro_monthly relates only to dim_macro_month and does not respond to quarter filters.
+DEFINE MEASURE _Measures['Quarterly 10Y Treasury Yield %'] =
+    DIVIDE(AVERAGE(dim_fiscal_period[avg_dgs10_pct]), 100)
+
+// Trailing four-quarter (2025Q4-2026Q3) median SBC % of revenue across peers in context.
+DEFINE MEASURE _Measures['TTM Median SBC % of Revenue'] =
+    CALCULATE(
+        DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[sbc_pct_of_rev]), 100),
+        dim_fiscal_period[calendar_quarter_key] IN {"2025Q4", "2026Q1", "2026Q2", "2026Q3"}
+    )
+
+// Trailing four-quarter (2025Q4-2026Q3) median Free Cash Flow Margin % across peers in context.
+DEFINE MEASURE _Measures['TTM Median FCF Margin %'] =
+    CALCULATE(
+        [Peer Median FCF Margin %],
+        dim_fiscal_period[calendar_quarter_key] IN {"2025Q4", "2026Q1", "2026Q2", "2026Q3"}
+    )
+
+// Change in peer median FCF Margin (Higher-for-Longer minus ZIRP, percentage points; all scored peer-quarters, as in docs/decision.md; difference of medians rounded to 0.01%; verified +6.10 pp).
+DEFINE MEASURE _Measures['Rate-Regime FCF Margin Delta (pp)'] =
+    VAR _Zirp =
+        CALCULATE(
+            [Peer Median FCF Margin %],
+            dim_fiscal_period[rate_regime] = "ZIRP (<2.0%)",
+            dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+            KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
+            REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
+        )
+    VAR _Hfl =
+        CALCULATE(
+            [Peer Median FCF Margin %],
+            dim_fiscal_period[rate_regime] = "Higher-for-Longer (>=3.5%)",
+            dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+            KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
+            REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
+        )
+    RETURN
+        (ROUND(_Hfl, 4) - ROUND(_Zirp, 4)) * 100
+
+// Median BLS Software Publishers employment growth across Higher-for-Longer peer-quarters (all scored peer-quarters, as in docs/decision.md), weighted by peer-quarter.
+DEFINE MEASURE _Measures['Higher-for-Longer Median Software Emp YoY %'] =
+    CALCULATE(
+        DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[software_emp_yoy_pct]), 100),
+        dim_fiscal_period[rate_regime] = "Higher-for-Longer (>=3.5%)",
+        dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+        KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
+        REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
+    )
+
+// Ticker and Rule of 40 (OpInc) for the single peer in context, for KPI cards.
+DEFINE MEASURE _Measures['Rule of 40 Headline'] =
+    SELECTEDVALUE(mart_saas_efficiency_scorecard[ticker], "Multiple peers") & " · " & FORMAT([Rule of 40 (OpInc)], "0.00%")
+
+// Ticker and SBC % of revenue for the single peer in context, for KPI cards.
+DEFINE MEASURE _Measures['Peer SBC Headline'] =
+    SELECTEDVALUE(mart_saas_efficiency_scorecard[ticker], "Multiple peers") & " · " & FORMAT([SBC % of Revenue], "0.00%")
+
+// KPI subtitle: FCF-basis peer median and its gap to the GAAP OpInc-basis median.
+DEFINE MEASURE _Measures['Median Rule of 40 Callout'] =
+    VAR _Gap = ([Peer Median Rule of 40 (FCF)] - [Peer Median Rule of 40 (OpInc)]) * 100
+    RETURN
+        "FCF basis " & FORMAT([Peer Median Rule of 40 (FCF)], "0.00%") & " · " & FORMAT(_Gap, "+0.00;-0.00;0.00") & " pp vs. GAAP OpInc"
+
+// KPI subtitle: peers clearing Rule of 40 on GAAP OpInc and FCF bases.
+DEFINE MEASURE _Measures['Pass Rate Callout'] =
+    VAR _Scored =
+        CALCULATE(
+            DISTINCTCOUNT(mart_saas_efficiency_scorecard[company_sk]),
+            NOT ISBLANK(mart_saas_efficiency_scorecard[rule_of_40_op_inc])
+        )
+    VAR _Fcf =
+        CALCULATE(
+            DISTINCTCOUNT(mart_saas_efficiency_scorecard[company_sk]),
+            mart_saas_efficiency_scorecard[rule_of_40_fcf] >= 40
+        )
+    RETURN
+        [Peers Passing Rule of 40 (OpInc)] & " / " & _Scored & " on OpInc · " & _Fcf & " / " & _Scored & " on FCF"
+
+// KPI subtitle: rank, growth, GAAP operating margin and FCF margin for the single peer in context (mart basis).
+DEFINE MEASURE _Measures['Peer Profile Callout'] =
+    "Rank #" & [Peer Rank (Rule of 40)] & " · " & FORMAT([YoY Revenue Growth %], "0.00%") & " growth · "
+        & FORMAT(DIVIDE(AVERAGE(mart_saas_efficiency_scorecard[operating_margin_pct]), 100), "0.00%") & " OpM · " & FORMAT(DIVIDE(AVERAGE(mart_saas_efficiency_scorecard[fcf_margin_pct]), 100), "0.00%") & " FCFM"
+
+// KPI subtitle: median GAAP vs. ex-SBC operating margin and FCF margin for the tier or peer in context.
+DEFINE MEASURE _Measures['Margin Wedge Callout'] =
+    VAR _ExSbc =
+        DIVIDE(
+            MEDIANX(
+                mart_saas_efficiency_scorecard,
+                mart_saas_efficiency_scorecard[operating_margin_pct]
+                    + mart_saas_efficiency_scorecard[sbc_pct_of_rev]
+            ),
+            100
+        )
+    RETURN
+        FORMAT([Peer Median GAAP Op Margin %], "+0.00%;-0.00%;0.00%") & " GAAP OpM · " & FORMAT(_ExSbc, "+0.00%;-0.00%;0.00%") & " ex-SBC · "
+            & FORMAT([Peer Median FCF Margin %], "+0.00%;-0.00%;0.00%") & " FCFM"
+
+// KPI subtitle: ZIRP and Higher-for-Longer peer median YoY growth (all scored peer-quarters, as in docs/decision.md).
+DEFINE MEASURE _Measures['Growth Shift Callout'] =
+    "ZIRP " & FORMAT([ZIRP Median YoY Growth %], "0.00%") & " → Higher-for-Longer " & FORMAT([Higher-for-Longer Median YoY Growth %], "0.00%")
+
+// KPI subtitle: ZIRP and Higher-for-Longer peer median GAAP operating margin (all scored peer-quarters, as in docs/decision.md).
+DEFINE MEASURE _Measures['OpM Shift Callout'] =
+    VAR _Zirp =
+        CALCULATE(
+            [Peer Median GAAP Op Margin %],
+            dim_fiscal_period[rate_regime] = "ZIRP (<2.0%)",
+            dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+            KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
+            REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
+        )
+    VAR _Hfl =
+        CALCULATE(
+            [Peer Median GAAP Op Margin %],
+            dim_fiscal_period[rate_regime] = "Higher-for-Longer (>=3.5%)",
+            dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+            KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
+            REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
+        )
+    RETURN
+        "ZIRP " & FORMAT(_Zirp, "+0.00%;-0.00%;0.00%") & " → Higher-for-Longer " & FORMAT(_Hfl, "+0.00%;-0.00%;0.00%")
+
+// KPI subtitle: ZIRP and Higher-for-Longer peer median FCF margin (all scored peer-quarters, as in docs/decision.md).
+DEFINE MEASURE _Measures['FCFM Shift Callout'] =
+    VAR _Zirp =
+        CALCULATE(
+            [Peer Median FCF Margin %],
+            dim_fiscal_period[rate_regime] = "ZIRP (<2.0%)",
+            dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+            KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
+            REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
+        )
+    VAR _Hfl =
+        CALCULATE(
+            [Peer Median FCF Margin %],
+            dim_fiscal_period[rate_regime] = "Higher-for-Longer (>=3.5%)",
+            dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+            KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
+            REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
+        )
+    RETURN
+        "ZIRP " & FORMAT(_Zirp, "0.00%") & " → Higher-for-Longer " & FORMAT(_Hfl, "0.00%")
+
+// KPI subtitle: median software employment growth in the ZIRP and Hiking / Transition regimes (all scored peer-quarters, as in docs/decision.md).
+DEFINE MEASURE _Measures['Software Emp Callout'] =
+    VAR _Zirp =
+        CALCULATE(
+            DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[software_emp_yoy_pct]), 100),
+            dim_fiscal_period[rate_regime] = "ZIRP (<2.0%)",
+            dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+            KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
+            REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
+        )
+    VAR _Hiking =
+        CALCULATE(
+            DIVIDE(MEDIAN(mart_saas_efficiency_scorecard[software_emp_yoy_pct]), 100),
+            dim_fiscal_period[rate_regime] = "Hiking / Transition (2.0%-3.5%)",
+            dim_fiscal_period[calendar_quarter_key] >= "2019Q1",
+            KEEPFILTERS(NOT ISBLANK(mart_saas_efficiency_scorecard[revenue_yoy_growth_pct])),
+            REMOVEFILTERS(dim_fiscal_period[quarter_start_date])
+        )
+    RETURN
+        "ZIRP " & FORMAT(_Zirp, "+0.00%;-0.00%;0.00%") & " · Hiking / Transition " & FORMAT(_Hiking, "+0.00%;-0.00%;0.00%")
+
+// Leaderboard row color: coral tint when a Rule of 40 passer burns cash, amber tint for the Canadian benchmark (SHOP), otherwise white.
+DEFINE MEASURE _Measures['Leaderboard Row Highlight'] =
+    SWITCH(
+        TRUE(),
+        [Rule of 40 (OpInc)] >= 0.4 && [FCF Margin %] < 0, "#FEF2F2",
+        SELECTEDVALUE(dim_company[ticker]) = "SHOP", "#FFFBEB",
+        "#FFFFFF"
+    )
