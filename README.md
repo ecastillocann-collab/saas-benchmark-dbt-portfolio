@@ -6,11 +6,11 @@ Automated, zero-auth public-API analytics engineering warehouse built with **Pyt
 
 > **Which public software and SaaS companies convert revenue into growth and operating margin most efficiently (Rule of 40, gross margin, R&D and SBC intensity), and how does peer-group efficiency shift across interest-rate regimes and sector employment cycles?**
 
-## Power BI Report Previews
+## Power BI Report
 
-These images are **rendered from Gold data via `render_previews.py` (not Power BI screenshots)**. The PBIP report pages in `powerbi/SaaSBenchmark.Report/definition` contain the real Power BI visuals bound to the semantic model; their layout and some figures can differ from the previews.
+All three report pages read from the verified Gold star-schema extracts (`data/gold/*.csv`) through the semantic model and use an architectural light-canvas design system (`#F7F8FA` / `#FFFFFF`, deep navy `#0B192C`, royal blue `#1D4ED8`, teal `#0D9488`, coral `#DC2626`, amber `#D97706`). Executive snapshot visuals default to **`2026Q3`** (the latest complete 49/49 peer quarter; `2026Q4` contains early filers such as `ORCL` only).
 
-All three previews are rendered directly from the verified Gold star-schema extracts (`data/gold/*.csv`) using an architectural light-canvas design system (`#F7F8FA` / `#FFFFFF`, deep navy `#0B192C`, royal blue `#1D4ED8`, teal `#0D9488`, coral `#DC2626`, amber `#D97706`). Executive snapshot visuals default to **`2026Q3`** (the latest complete 49/49 peer quarter; `2026Q4` contains early filers such as `ORCL` only).
+Exported from Power BI Desktop (PDF export of the report)
 
 ### 1. Executive Rule of 40 Scorecard (`2026Q3`, 49 US-GAAP Peers)
 *Cross-sectional Growth vs. GAAP Operating Margin quadrant with `x + y = 40%` boundary, calling out `PLTR` (142.76%), `APP` (133.72%), `MSFT` (68.56%), `ORCL` (64.39% OpInc / `-27.89%` CapEx-driven FCFM divergence), `FTNT` (54.38%), and Canadian benchmark `SHOP` (#11 · 46.76%), paired with the Top-Quartile leaderboard.*
@@ -100,8 +100,8 @@ Located in `powerbi/SaaSBenchmark.pbip` with source-controlled TMDL definitions 
 - `src/saas_benchmark/ingest.py`: Idempotent Bronze fetcher (SEC rate-limited `<= 6.7 req/sec`, retry/backoff, SHA-256 manifest, DuckDB `raw.*` load).
 - `src/saas_benchmark/export_gold.py`: Exports all 6 Kimball mart tables to `data/gold/*.csv` and `data/gold/*.parquet`.
 - `dbt_project/`: Full `dbt Core` project (`staging`, `intermediate`, `snapshots`, `marts`, `tests`).
-- `powerbi/`: Power BI `PBIP` + TMDL semantic model (`SaaSBenchmark.pbip`, `SaaSBenchmark.SemanticModel/`, `SaaSBenchmark.Report/`), `Measures.dax`, `theme-saas-benchmark-architectural.json`, and `scripts/` (page generator, preview renderer, validators).
-- `docs/images/`: Publication-grade `1920x1080` report previews rendered directly from `data/gold/*.csv`.
+- `powerbi/`: Power BI `PBIP` + TMDL semantic model (`SaaSBenchmark.pbip`, `SaaSBenchmark.SemanticModel/`, `SaaSBenchmark.Report/`), `Measures.dax`, `theme-saas-benchmark-architectural.json`, and `scripts/` (page generator, validators).
+- `docs/images/`: `1920x1080` report page images exported from Power BI Desktop.
 - `tests/test_pipeline.py`: Automated unit and warehouse integration test suite.
 - `.github/workflows/weekly-refresh.yml`: Weekly CI refresh and verification workflow.
 - `docs/architecture-decisions.md`: Architectural trade-offs, XBRL conformance rules, duration derivation, SCD2 design, and scaling thresholds.
@@ -128,7 +128,4 @@ PYTHONPATH=src .venv/bin/python -m saas_benchmark.export_gold
 
 # 5. Run automated pytest verification suite
 PYTHONPATH=src .venv/bin/pytest -v
-
-# 6. Regenerate 1920x1080 Power BI report preview PNGs from Gold CSVs
-python3 powerbi/scripts/render_previews.py
 ```
