@@ -27,7 +27,11 @@ SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/item/report/defini
 # ---------------------------------------------------------------------------
 LEFT, RIGHT, GAP, PAD = 28, 1892, 16, 20
 TOP_Y, TOP_H = 20, 58
-KPI_Y, KPI_H, KPI_W = 94, 112, 454
+KPI_Y, KPI_H, KPI_W = 94, 120, 454
+# KPI value boxes. Desktop insets cardVisual content: the 24 pt line starts 20 px below the box top (glyphs at 32 px) and
+# 12 px in from each side. A box without room for that clips the number at the bottom and truncates it on the right.
+# (height, width beyond the text, pill offset from the box top, caption height); check_layout.py guards the heights.
+KPI_CARD, KPI_TEXTBOX = (72, 36, 34, 20), (50, 20, 15, 20)
 MAIN_Y, MAIN_B = 222, 1060
 HEAD_DY, HEAD_H = 13, 42           # kicker + title
 SUB_DY, SUB_H = 55, 22             # subtitle
@@ -280,16 +284,18 @@ class Page:
         key = f"kpi{i + 1}"
         self.panel(f"{key}-accent", x + 1, KPI_Y, KPI_W - 2, 24, fill=accent, border=accent)
         self.panel(key, x, KPI_Y + 3, KPI_W, KPI_H - 3, {"text": kicker, "pt": 8.5, "bold": True}, pad=(11, PAD, 0, PAD))
-        inner, y, h = x + PAD, KPI_Y + 27, 50
-        w = round(text_width(shown, 24)) + 20
+        inner, y = x + PAD, KPI_Y + 27
+        h, extra_w, pill_dy, line_h = KPI_TEXTBOX if value is None else KPI_CARD
+        w = round(text_width(shown, 24)) + extra_w
         pill_w = round(text_width(pill_shown, 9)) + 24
         assert w + pill_w <= KPI_W - 2 * PAD, f"{kicker}: value and pill do not fit"
         bg, fg = PILL[tone]
-        pill_box = (inner + w, y + (h - 22) // 2 + 1, pill_w, 22)
+        pill_box = (inner + w, y + pill_dy, pill_w, 22)
         if value is None:  # static attestation, no measure behind it
             self.text(f"{key}-value", inner, y, w, h, [[(shown, 24, NAVY, SEMI)]], pad=(5, 0, 0, 0))
             self.text(f"{key}-pill", *pill_box, [[(pill_shown, 9, fg, SEMI)]], "center", fill=bg, radius=11, pad=(2, 0, 0, 0))
-            self.text(f"{key}-line", inner, y + h, KPI_W - 2 * PAD, 24, [[(line, 9, SLATE, FONT)]])
+            # Same caption baseline as the cardVisual cards beside it.
+            self.text(f"{key}-line", inner, y + KPI_CARD[0], KPI_W - 2 * PAD, line_h, [[(line, 9, SLATE, FONT)]])
             return
         zero = dict(paddingUniform=whole(0))
         self.add(f"{key}-value", "cardVisual", inner, y, w, h, {
@@ -307,7 +313,7 @@ class Page:
             "categoryLabels": [props(show=False)],
         }, container(fill=bg, radius=11, alt=f"{kicker}: comparison"), query({"Values": [projection(pill)]}),
             value_filters if pill_filters is None else pill_filters)
-        self.dynamic(f"{key}-line", inner, y + h, KPI_W - 2 * PAD, 24, line)
+        self.dynamic(f"{key}-line", inner, y + h, KPI_W - 2 * PAD, line_h, line)
 
     def frame(self, key, x, y, w, h, kicker, title, subtitle=None, footer=None, footer_right=None, legend=None, tag=None):
         """White panel with header, optional legend or tag on the right, divider and footer.
